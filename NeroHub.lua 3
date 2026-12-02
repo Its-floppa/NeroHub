@@ -1,0 +1,987 @@
+--[[
+    Nero Hub
+    Keyless loader UI (key system & website links removed)
+]]
+
+local verifiedLoadstring = nil
+
+local function loadstringAlterado()
+    local globalsOk, globals = pcall(getgenv)
+    if not globalsOk or type(globals) ~= "table" then
+        return true
+    end
+
+    local fn = rawget(globals, "loadstring") or loadstring
+    if type(fn) ~= "function" then
+        return true
+    end
+
+    local debugInfo = type(debug) == "table" and debug.info or nil
+    if type(debugInfo) ~= "function" then
+        return true
+    end
+
+    local ok, origen = pcall(debugInfo, fn, "s")
+    if not ok or origen ~= "[C]" then
+        return true
+    end
+
+    verifiedLoadstring = fn
+    return false
+end
+
+if loadstringAlterado() then
+    warn("load cancelled: loadstring has been altered or is not available.")
+    return
+end
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+-------------------------------------------------------------------------------
+local cloneref = (type(cloneref) == "function" and cloneref) or function(instance)
+    return instance
+end
+
+local getService = setmetatable({}, {
+    __index = function(self, serviceName)
+        local service = cloneref(game:GetService(serviceName))
+        rawset(self, serviceName, service)
+        return service
+    end
+})
+
+local TweenService = getService.TweenService
+local HttpService = getService.HttpService
+local RunService = getService.RunService
+local Workspace = getService.Workspace
+local Lighting = getService.Lighting
+local CoreGui = getService.CoreGui
+local Players = getService.Players
+local UserInputService = getService.UserInputService
+
+local LocalPlayer = Players.LocalPlayer
+
+-------------------------------------------------------------------------------
+-- Theme
+local Colors = {
+    MainBG = Color3.fromRGB(10, 11, 22),
+    MainBGTop = Color3.fromRGB(18, 16, 38),
+    SecondaryBG = Color3.fromRGB(17, 19, 37),
+    TertiaryBG = Color3.fromRGB(22, 24, 46),
+    ElevatedBG = Color3.fromRGB(31, 33, 62),
+    AccentCyan = Color3.fromRGB(22, 198, 255),
+    Accent = Color3.fromRGB(112, 61, 255),
+    AccentSoft = Color3.fromRGB(157, 128, 255),
+    AccentGlow = Color3.fromRGB(226, 27, 255),
+    TextPrimary = Color3.fromRGB(246, 247, 255),
+    TextSecondary = Color3.fromRGB(176, 181, 214),
+    TextMuted = Color3.fromRGB(112, 117, 156),
+    Stroke = Color3.fromRGB(44, 46, 80),
+    StrokeBright = Color3.fromRGB(86, 75, 143),
+    Success = Color3.fromRGB(45, 224, 171),
+    Warn = Color3.fromRGB(255, 184, 70),
+    Error = Color3.fromRGB(255, 70, 136),
+    White = Color3.new(1, 1, 1),
+    Black = Color3.new(0, 0, 0)
+}
+
+local Config = {
+    HeaderTitle = "NERO",
+    HeaderAccent = "HUB",
+    Subtitle = "Loading...",
+    -- Change this to your actual hub script URL
+    LoaderURL = "https://raw.githubusercontent.com/Its-floppa/NeroHub/refs/heads/main/NeroHub.lua",
+    DiscordLink = "https://discord.gg/DRACbKe3Dm",
+    AssetFolder = "NeroAssets",
+    SuccessDelay = 2.2
+}
+
+local FallbackIcons = {
+    nero = "rbxassetid://0",
+    ["loader-2"] = "rbxassetid://116535712789945",
+    check = "rbxassetid://93898873302694",
+    x = "rbxassetid://110786993356448",
+    shield = "rbxassetid://110987169760162"
+}
+
+local Assets = {
+    Shadow = "rbxassetid://1316045217",
+    Glow = "rbxassetid://8992230677"
+}
+
+-------------------------------------------------------------------------------
+-- Fonts
+local ApplyFont
+do
+    local FontFamilies = {
+        Display = "rbxasset://fonts/families/Montserrat.json",
+        Body = "rbxasset://fonts/families/BuilderSans.json",
+        Mono = "rbxasset://fonts/families/RobotoMono.json"
+    }
+
+    local function MakeFont(family, weight)
+        local ok, font = pcall(function()
+            return Font.new(FontFamilies[family], weight, Enum.FontStyle.Normal)
+        end)
+        return ok and font or nil
+    end
+
+    local Fonts = {
+        Title = MakeFont("Display", Enum.FontWeight.ExtraBold),
+        Heading = MakeFont("Display", Enum.FontWeight.Bold),
+        Label = MakeFont("Display", Enum.FontWeight.SemiBold),
+        Body = MakeFont("Body", Enum.FontWeight.Regular),
+        BodyMedium = MakeFont("Body", Enum.FontWeight.Medium),
+        BodyBold = MakeFont("Body", Enum.FontWeight.Bold),
+        Mono = MakeFont("Mono", Enum.FontWeight.Medium)
+    }
+
+    local LegacyFonts = {
+        Title = Enum.Font.GothamBlack,
+        Heading = Enum.Font.GothamBold,
+        Label = Enum.Font.GothamBold,
+        Body = Enum.Font.Gotham,
+        BodyMedium = Enum.Font.GothamMedium,
+        BodyBold = Enum.Font.GothamBold,
+        Mono = Enum.Font.Code
+    }
+
+    function ApplyFont(object, style)
+        local face = Fonts[style]
+        if face and pcall(function() object.FontFace = face end) then
+            return
+        end
+        pcall(function()
+            object.Font = LegacyFonts[style] or Enum.Font.GothamMedium
+        end)
+    end
+end
+
+-------------------------------------------------------------------------------
+-- Helpers
+local function New(className, properties)
+    local object = Instance.new(className)
+    local parent, typeface, noFade = nil, nil, false
+    for property, value in pairs(properties or {}) do
+        if property == "Parent" then
+            parent = value
+        elseif property == "Typeface" then
+            typeface = value
+        elseif property == "NoFade" then
+            noFade = value
+        else
+            object[property] = value
+        end
+    end
+    if typeface then
+        ApplyFont(object, typeface)
+    end
+    if noFade then
+        object:SetAttribute("NoFade", true)
+    end
+    if parent then
+        object.Parent = parent
+    end
+    return object
+end
+
+local function Corner(parent, radius)
+    return New("UICorner", {
+        CornerRadius = radius == "full" and UDim.new(1, 0) or UDim.new(0, radius or 8),
+        Parent = parent
+    })
+end
+
+local function Stroke(parent, color, thickness, transparency)
+    return New("UIStroke", {
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        LineJoinMode = Enum.LineJoinMode.Round,
+        Color = color or Colors.Stroke,
+        Thickness = thickness or 1,
+        Transparency = transparency or 0,
+        Parent = parent
+    })
+end
+
+local function Sequence(...)
+    local values = {...}
+    local keypoints = {}
+    for index = 1, #values, 2 do
+        table.insert(keypoints, NumberSequenceKeypoint.new(values[index], values[index + 1]))
+    end
+    return NumberSequence.new(keypoints)
+end
+
+local function Gradient(parent, colors, rotation, transparency)
+    local keypoints = {}
+    for index, color in ipairs(colors) do
+        keypoints[index] = ColorSequenceKeypoint.new((index - 1) / (#colors - 1), color)
+    end
+    return New("UIGradient", {
+        Color = ColorSequence.new(keypoints),
+        Rotation = rotation or 0,
+        Transparency = transparency or NumberSequence.new(0),
+        Parent = parent
+    })
+end
+
+local function ShadowImage(properties)
+    properties.BackgroundTransparency = 1
+    properties.Image = Assets.Shadow
+    properties.ScaleType = Enum.ScaleType.Slice
+    properties.SliceCenter = Rect.new(10, 10, 118, 118)
+    properties.SliceScale = properties.SliceScale or 4
+    return New("ImageLabel", properties)
+end
+
+local function GlowImage(properties)
+    properties.BackgroundTransparency = 1
+    properties.Image = Assets.Glow
+    properties.ScaleType = Enum.ScaleType.Stretch
+    return New("ImageLabel", properties)
+end
+
+local function Ring(parent, size, thickness, color, transparency, zIndex)
+    local frame = New("Frame", {
+        Size = UDim2.fromOffset(size, size),
+        Position = UDim2.fromScale(0.5, 0.5),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundTransparency = 1,
+        ZIndex = zIndex or 1,
+        Parent = parent
+    })
+    Corner(frame, "full")
+    local stroke = Stroke(frame, color, thickness, transparency)
+    return frame, stroke
+end
+
+local function Comet(stroke)
+    return New("UIGradient", {
+        Transparency = Sequence(0, 0, 0.35, 0, 0.7, 1, 1, 1),
+        Parent = stroke
+    })
+end
+
+local function ToHex(color)
+    return string.format(
+        "#%02X%02X%02X",
+        math.floor(color.R * 255 + 0.5),
+        math.floor(color.G * 255 + 0.5),
+        math.floor(color.B * 255 + 0.5)
+    )
+end
+
+local function PlayTween(object, duration, properties, style, direction)
+    if not object or not object.Parent then
+        return nil
+    end
+    local tween = TweenService:Create(
+        object,
+        TweenInfo.new(
+            duration or 0.25,
+            style or Enum.EasingStyle.Quint,
+            direction or Enum.EasingDirection.Out
+        ),
+        properties
+    )
+    tween:Play()
+    return tween
+end
+
+local function GetTransparencyProps(object)
+    if object:GetAttribute("NoFade") then
+        return nil
+    end
+    if object:IsA("UIStroke") then
+        return {"Transparency"}
+    end
+    if object:IsA("TextLabel") or object:IsA("TextButton") or object:IsA("TextBox") then
+        return {"BackgroundTransparency", "TextTransparency"}
+    end
+    if object:IsA("ImageLabel") or object:IsA("ImageButton") then
+        return {"BackgroundTransparency", "ImageTransparency"}
+    end
+    if object:IsA("Frame") then
+        return {"BackgroundTransparency"}
+    end
+    return nil
+end
+
+local function TreeOf(root, includeRoot)
+    local list = includeRoot and {root} or {}
+    for _, descendant in ipairs(root:GetDescendants()) do
+        table.insert(list, descendant)
+    end
+    return list
+end
+
+local function CaptureVisuals(objects)
+    local snapshot = {}
+    for _, object in ipairs(objects) do
+        local props = GetTransparencyProps(object)
+        if props then
+            local values = {}
+            for _, prop in ipairs(props) do
+                values[prop] = object[prop]
+            end
+            table.insert(snapshot, {Object = object, Values = values})
+        end
+    end
+    return snapshot
+end
+
+local function HideSnapshot(snapshot)
+    for _, entry in ipairs(snapshot) do
+        for prop in pairs(entry.Values) do
+            entry.Object[prop] = 1
+        end
+    end
+end
+
+local function ShowSnapshot(snapshot, duration, style)
+    for _, entry in ipairs(snapshot) do
+        PlayTween(entry.Object, duration or 0.4, entry.Values, style or Enum.EasingStyle.Quint)
+    end
+end
+
+local function FadeOutTree(root, duration)
+    for _, object in ipairs(TreeOf(root, true)) do
+        local props = GetTransparencyProps(object)
+        if props then
+            local goal = {}
+            for _, prop in ipairs(props) do
+                goal[prop] = 1
+            end
+            PlayTween(object, duration, goal, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        end
+    end
+end
+
+local function GetExecutor()
+    if type(identifyexecutor) == "function" then
+        local success, name = pcall(identifyexecutor)
+        if success and name then
+            return tostring(name)
+        end
+    end
+    return "Unknown"
+end
+
+local ExecutorName = GetExecutor()
+
+local function GetAsset(name)
+    return FallbackIcons[name] or "rbxassetid://0"
+end
+
+-------------------------------------------------------------------------------
+-- Layout
+local IsMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+local L = {
+    W = 320,
+    H = 180,
+    LogoSize = 52
+}
+
+local INTRO_SIZE = 90
+
+local guiParent = CoreGui
+if type(gethui) == "function" then
+    local success, result = pcall(gethui)
+    if success and result then
+        guiParent = result
+    end
+end
+
+local function DestroyExisting(parent)
+    if not parent then return end
+    local previous = parent:FindFirstChild("NeroHub")
+    if previous then
+        previous:Destroy()
+    end
+end
+
+pcall(function()
+    DestroyExisting(guiParent)
+    if guiParent ~= CoreGui then
+        DestroyExisting(CoreGui)
+    end
+end)
+
+pcall(function()
+    local oldBlur = Lighting:FindFirstChild("NeroBlur")
+    if oldBlur then
+        oldBlur:Destroy()
+    end
+end)
+
+-------------------------------------------------------------------------------
+-- GUI
+local ScreenGui = New("ScreenGui", {
+    Name = "NeroHub",
+    IgnoreGuiInset = true,
+    ResetOnSpawn = false,
+    DisplayOrder = 999999,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+})
+
+local parented = pcall(function()
+    ScreenGui.Parent = guiParent
+end)
+if not parented then
+    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local NeroBlur = New("BlurEffect", {
+    Name = "NeroBlur",
+    Size = 0,
+    Parent = Lighting
+})
+
+local Backdrop = New("Frame", {
+    Name = "Backdrop",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = Colors.White,
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ZIndex = 0,
+    NoFade = true,
+    Parent = ScreenGui
+})
+Gradient(Backdrop, {Color3.fromRGB(16, 10, 36), Color3.fromRGB(0, 0, 0)}, 90)
+
+local GlowAlpha = New("NumberValue", {
+    Name = "GlowAlpha",
+    Value = 0,
+    Parent = ScreenGui
+})
+
+local connections = {}
+local function Connect(signal, callback)
+    local connection = signal:Connect(callback)
+    table.insert(connections, connection)
+    return connection
+end
+
+local closing = false
+local contentRevealed = false
+local introActive = true
+local introSpinning = false
+
+local function DisconnectAll()
+    for _, connection in ipairs(connections) do
+        pcall(function()
+            connection:Disconnect()
+        end)
+    end
+    connections = {}
+end
+
+local animators = {}
+local function OnFrame(callback)
+    table.insert(animators, callback)
+end
+
+local animationClock = os.clock()
+Connect(RunService.Heartbeat, function(deltaTime)
+    if not ScreenGui.Parent then
+        closing = true
+        DisconnectAll()
+        if NeroBlur and NeroBlur.Parent then
+            NeroBlur:Destroy()
+        end
+        return
+    end
+    local t = os.clock() - animationClock
+    for _, callback in ipairs(animators) do
+        callback(t, deltaTime)
+    end
+end)
+
+-------------------------------------------------------------------------------
+-- Root UI
+local UI = {}
+
+UI.Root = New("Frame", {
+    Name = "Root",
+    Size = UDim2.fromOffset(L.W, L.H),
+    Position = UDim2.fromScale(0.5, 0.5),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundTransparency = 1,
+    Visible = false,
+    ZIndex = 2,
+    Parent = ScreenGui
+})
+UI.Scale = New("UIScale", {Scale = 1, Parent = UI.Root})
+
+UI.CardFrame = New("Frame", {
+    Name = "CardFrame",
+    Size = UDim2.fromOffset(L.W, L.H),
+    Position = UDim2.fromOffset(L.W / 2, L.H / 2),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundTransparency = 1,
+    ZIndex = 1,
+    Parent = UI.Root
+})
+
+UI.CardGlow = ShadowImage({
+    Name = "Glow",
+    Size = UDim2.new(1, 110, 1, 110),
+    Position = UDim2.fromScale(0.5, 0.5),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    SliceScale = 6,
+    ImageColor3 = Colors.Accent,
+    ImageTransparency = 1,
+    ZIndex = 0,
+    NoFade = true,
+    Parent = UI.CardFrame
+})
+
+UI.CardShadow = ShadowImage({
+    Name = "Shadow",
+    Size = UDim2.new(1, 70, 1, 70),
+    Position = UDim2.new(0.5, 0, 0.5, 8),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    ImageColor3 = Colors.Black,
+    ImageTransparency = 0.3,
+    ZIndex = 0,
+    Parent = UI.CardFrame
+})
+
+UI.Card = New("Frame", {
+    Name = "MainCard",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = Colors.White,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+    ZIndex = 1,
+    Parent = UI.CardFrame
+})
+UI.CardCorner = Corner(UI.Card, 14)
+Gradient(UI.Card, {Colors.MainBGTop, Colors.MainBG}, 90)
+
+UI.CardStroke = Stroke(UI.Card, Colors.White, 1.2, 0)
+UI.CardStrokeGradient = New("UIGradient", {
+    Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Colors.Stroke),
+        ColorSequenceKeypoint.new(0.32, Colors.AccentCyan),
+        ColorSequenceKeypoint.new(0.5, Colors.Accent),
+        ColorSequenceKeypoint.new(0.68, Colors.AccentGlow),
+        ColorSequenceKeypoint.new(1, Colors.Stroke)
+    }),
+    Parent = UI.CardStroke
+})
+
+-- Decor glows
+UI.Decor = New("CanvasGroup", {
+    Name = "Decor",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    GroupTransparency = 1,
+    ZIndex = 0,
+    Parent = UI.Card
+})
+Corner(UI.Decor, 14)
+
+do
+    local inner = New("Frame", {
+        Size = UDim2.fromOffset(L.W, L.H),
+        Position = UDim2.fromScale(0.5, 0.5),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundTransparency = 1,
+        Parent = UI.Decor
+    })
+    local decorSpecs = {
+        {220, 100, 160, 200, 0.8, 270},
+        {80, 40, -10, 160, 0.72, 90},
+        {240, 120, 300, 10, 0.86, 90}
+    }
+    for _, spec in ipairs(decorSpecs) do
+        local glow = GlowImage({
+            Size = UDim2.fromOffset(spec[1], spec[2]),
+            Position = UDim2.fromOffset(spec[3], spec[4]),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            ImageColor3 = Colors.White,
+            ImageTransparency = spec[5],
+            Parent = inner
+        })
+        Gradient(glow, {Colors.AccentCyan, Colors.Accent, Colors.AccentGlow}, spec[6])
+    end
+end
+
+UI.TopLight = New("Frame", {
+    Name = "TopLight",
+    Size = UDim2.new(1, -50, 0, 2),
+    Position = UDim2.fromScale(0.5, 0),
+    AnchorPoint = Vector2.new(0.5, 0),
+    BackgroundColor3 = Colors.White,
+    BorderSizePixel = 0,
+    ZIndex = 5,
+    Parent = UI.Card
+})
+UI.TopLightGradient = Gradient(
+    UI.TopLight,
+    {Colors.AccentCyan, Colors.Accent, Colors.AccentGlow},
+    0,
+    Sequence(0, 1, 0.2, 0, 0.8, 0, 1, 1)
+)
+
+-- Intro logo
+UI.IntroGlow = GlowImage({
+    Size = UDim2.fromOffset(140, 140),
+    Position = UDim2.fromScale(0.5, 0.5),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    ImageColor3 = Colors.Accent,
+    ImageTransparency = 1,
+    ZIndex = 5,
+    Parent = UI.Card
+})
+
+UI.IntroLogo = New("Frame", {
+    Size = UDim2.fromOffset(56, 56),
+    Position = UDim2.fromScale(0.5, 0.5),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundColor3 = Colors.SecondaryBG,
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ZIndex = 6,
+    Parent = UI.Card
+})
+Corner(UI.IntroLogo, 14)
+UI.IntroLogoStroke = Stroke(UI.IntroLogo, Colors.White, 1.5, 1)
+UI.IntroLogoGradient = Gradient(UI.IntroLogoStroke, {Colors.AccentCyan, Colors.Accent, Colors.AccentGlow}, 45)
+UI.IntroLogoScale = New("UIScale", {Scale = 0.8, Parent = UI.IntroLogo})
+
+-- Logo letter
+New("TextLabel", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    Text = "N",
+    TextColor3 = Colors.White,
+    Typeface = "Title",
+    TextSize = 28,
+    ZIndex = 7,
+    Parent = UI.IntroLogo
+})
+
+UI.IntroSpinner = New("Frame", {
+    Size = UDim2.fromOffset(26, 26),
+    Position = UDim2.new(0.5, 0, 0.5, 42),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundTransparency = 1,
+    ZIndex = 6,
+    Parent = UI.Card
+})
+
+do
+    local _, trackStroke = Ring(UI.IntroSpinner, 24, 2.5, Colors.AccentSoft, 1, 6)
+    local arc, arcStroke = Ring(UI.IntroSpinner, 24, 2.5, Colors.White, 1, 7)
+    local comet = Comet(arcStroke)
+    comet.Color = ColorSequence.new(Colors.AccentCyan, Colors.AccentGlow)
+    UI.IntroTrackStroke = trackStroke
+    UI.IntroArc = arc
+    UI.IntroArcStroke = arcStroke
+end
+
+-- Content (after intro)
+UI.Content = New("Frame", {
+    Name = "Content",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    Visible = false,
+    ZIndex = 3,
+    Parent = UI.Card
+})
+
+-- Header
+local header = New("Frame", {
+    Size = UDim2.new(1, 0, 0, 70),
+    BackgroundTransparency = 1,
+    ZIndex = 3,
+    Parent = UI.Content
+})
+
+local title = New("TextLabel", {
+    Size = UDim2.new(1, -40, 0, 26),
+    Position = UDim2.fromOffset(20, 18),
+    BackgroundTransparency = 1,
+    RichText = true,
+    Text = string.format('%s<font color="%s">%s</font>', Config.HeaderTitle, ToHex(Colors.AccentSoft), Config.HeaderAccent),
+    TextColor3 = Colors.White,
+    Typeface = "Title",
+    TextSize = 22,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 4,
+    Parent = header
+})
+
+New("TextLabel", {
+    Size = UDim2.new(1, -40, 0, 16),
+    Position = UDim2.fromOffset(20, 44),
+    BackgroundTransparency = 1,
+    Text = Config.Subtitle,
+    TextColor3 = Colors.TextSecondary,
+    Typeface = "BodyMedium",
+    TextSize = 13,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 4,
+    Parent = header
+})
+
+-- Status / progress area
+local statusFrame = New("Frame", {
+    Size = UDim2.new(1, -40, 0, 52),
+    Position = UDim2.fromOffset(20, 90),
+    BackgroundColor3 = Colors.SecondaryBG,
+    BorderSizePixel = 0,
+    ZIndex = 3,
+    Parent = UI.Content
+})
+Corner(statusFrame, 10)
+Stroke(statusFrame, Colors.Stroke, 1, 0)
+
+UI.StatusIcon = New("ImageLabel", {
+    Size = UDim2.fromOffset(18, 18),
+    Position = UDim2.fromOffset(14, 17),
+    BackgroundTransparency = 1,
+    Image = GetAsset("loader-2"),
+    ImageColor3 = Colors.AccentSoft,
+    ZIndex = 4,
+    Parent = statusFrame
+})
+
+UI.StatusText = New("TextLabel", {
+    Size = UDim2.new(1, -50, 0, 18),
+    Position = UDim2.fromOffset(40, 10),
+    BackgroundTransparency = 1,
+    Text = "Preparing Nero Hub...",
+    TextColor3 = Colors.TextPrimary,
+    Typeface = "BodyMedium",
+    TextSize = 13,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 4,
+    Parent = statusFrame
+})
+
+UI.StatusSub = New("TextLabel", {
+    Size = UDim2.new(1, -50, 0, 14),
+    Position = UDim2.fromOffset(40, 28),
+    BackgroundTransparency = 1,
+    Text = "Please wait a moment",
+    TextColor3 = Colors.TextMuted,
+    Typeface = "Body",
+    TextSize = 11,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 4,
+    Parent = statusFrame
+})
+
+-- Progress bar
+local progressTrack = New("Frame", {
+    Size = UDim2.new(1, -40, 0, 4),
+    Position = UDim2.fromOffset(20, 156),
+    BackgroundColor3 = Colors.TertiaryBG,
+    BorderSizePixel = 0,
+    ZIndex = 3,
+    Parent = UI.Content
+})
+Corner(progressTrack, 4)
+
+UI.ProgressBar = New("Frame", {
+    Size = UDim2.fromScale(0, 1),
+    BackgroundColor3 = Colors.White,
+    BorderSizePixel = 0,
+    ZIndex = 4,
+    Parent = progressTrack
+})
+Corner(UI.ProgressBar, 4)
+Gradient(UI.ProgressBar, {Colors.AccentCyan, Colors.Accent, Colors.AccentGlow}, 0)
+
+-------------------------------------------------------------------------------
+-- Animation loop
+OnFrame(function(t, deltaTime)
+    UI.CardStrokeGradient.Rotation = (t * 45) % 360
+    UI.TopLightGradient.Offset = Vector2.new(math.sin(t * 1.3) * 0.25, 0)
+    UI.CardGlow.ImageTransparency = 1 - (0.3 + math.sin(t * 1.5) * 0.08) * GlowAlpha.Value
+
+    if introActive then
+        UI.IntroLogoGradient.Rotation = (t * 70) % 360
+    end
+
+    if introSpinning then
+        UI.IntroArc.Rotation = (t * 400) % 360
+        UI.StatusIcon.Rotation = (t * 420) % 360
+    end
+end)
+
+local function UpdateScale()
+    if closing then return end
+    local camera = Workspace.CurrentCamera
+    if not camera then return end
+    local viewport = camera.ViewportSize
+    local scale = math.clamp(math.min(viewport.X / (L.W + 40), viewport.Y / (L.H + 40)), 0.55, 1)
+    UI.Scale.Scale = scale
+end
+
+if Workspace.CurrentCamera then
+    Connect(Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), UpdateScale)
+end
+
+local function CleanupImmediate()
+    closing = true
+    introSpinning = false
+    DisconnectAll()
+    if NeroBlur and NeroBlur.Parent then
+        NeroBlur:Destroy()
+    end
+    if ScreenGui and ScreenGui.Parent then
+        ScreenGui:Destroy()
+    end
+end
+
+local function AnimateOut(callback)
+    if closing then return end
+    closing = true
+    introSpinning = false
+    FadeOutTree(UI.Root, 0.3)
+    PlayTween(UI.Decor, 0.25, {GroupTransparency = 1})
+    PlayTween(GlowAlpha, 0.3, {Value = 0})
+    PlayTween(NeroBlur, 0.35, {Size = 0}, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+    PlayTween(Backdrop, 0.35, {BackgroundTransparency = 1})
+    task.delay(0.4, function()
+        CleanupImmediate()
+        if callback then
+            callback()
+        end
+    end)
+end
+
+-------------------------------------------------------------------------------
+-- Loader
+local function RunLoader()
+    local ok, err = pcall(function()
+        local source = game:HttpGet(Config.LoaderURL):gsub("^\239\187\191", ""):gsub("^%s+", "")
+        local loader, compileError
+        if ExecutorName == "Codex" then
+            loader, compileError = verifiedLoadstring(source, "@NeroLoader")
+        else
+            loader, compileError = verifiedLoadstring(source)
+        end
+        if type(loader) ~= "function" then
+            error(compileError or "the loader could not be compiled", 0)
+        end
+        loader()
+    end)
+    return ok, err
+end
+
+local function SetStatus(main, sub, isError)
+    UI.StatusText.Text = main or "Loading..."
+    UI.StatusSub.Text = sub or ""
+    if isError then
+        UI.StatusText.TextColor3 = Colors.Error
+        UI.StatusIcon.Image = GetAsset("x")
+        UI.StatusIcon.ImageColor3 = Colors.Error
+        introSpinning = false
+        UI.StatusIcon.Rotation = 0
+    end
+end
+
+-------------------------------------------------------------------------------
+-- Main flow
+UpdateScale()
+
+local chromeSnapshot = CaptureVisuals({UI.Card, UI.CardStroke, UI.TopLight, UI.CardShadow})
+HideSnapshot(chromeSnapshot)
+
+UI.CardFrame.Size = UDim2.fromOffset(INTRO_SIZE - 20, INTRO_SIZE - 20)
+UI.Root.Visible = true
+
+task.spawn(function()
+    -- Intro sequence
+    PlayTween(Backdrop, 0.55, {BackgroundTransparency = 0.55}, Enum.EasingStyle.Quad)
+    PlayTween(NeroBlur, 0.55, {Size = 12}, Enum.EasingStyle.Quint)
+    ShowSnapshot(chromeSnapshot, 0.45, Enum.EasingStyle.Quad)
+    PlayTween(UI.CardFrame, 0.55, {Size = UDim2.fromOffset(INTRO_SIZE, INTRO_SIZE)}, Enum.EasingStyle.Quint)
+    PlayTween(UI.IntroLogo, 0.45, {BackgroundTransparency = 0})
+    PlayTween(UI.IntroLogoStroke, 0.45, {Transparency = 0.1})
+    PlayTween(UI.IntroLogoScale, 0.55, {Scale = 1}, Enum.EasingStyle.Back)
+
+    -- Reveal the "N" text
+    local logoText = UI.IntroLogo:FindFirstChildOfClass("TextLabel")
+    if logoText then
+        logoText.TextTransparency = 1
+        PlayTween(logoText, 0.4, {TextTransparency = 0})
+    end
+
+    task.wait(0.7)
+    if closing then return end
+
+    -- Expand card
+    PlayTween(UI.CardFrame, 0.75, {Size = UDim2.fromOffset(L.W, L.H)}, Enum.EasingStyle.Quint)
+    PlayTween(UI.IntroLogo, 0.6, {Position = UDim2.new(0.5, 0, 0.5, -18)}, Enum.EasingStyle.Quint)
+    UI.IntroGlow.Position = UDim2.new(0.5, 0, 0.5, -18)
+    PlayTween(UI.IntroGlow, 0.8, {ImageTransparency = 0.5}, Enum.EasingStyle.Quad)
+    PlayTween(GlowAlpha, 0.8, {Value = 1}, Enum.EasingStyle.Quad)
+
+    task.wait(0.3)
+    if closing then return end
+
+    introSpinning = true
+    PlayTween(UI.IntroTrackStroke, 0.3, {Transparency = 0.82})
+    PlayTween(UI.IntroArcStroke, 0.3, {Transparency = 0})
+
+    task.wait(0.9)
+    if closing then return end
+
+    -- Fade intro elements, show content
+    PlayTween(UI.IntroTrackStroke, 0.25, {Transparency = 1})
+    PlayTween(UI.IntroArcStroke, 0.25, {Transparency = 1})
+    PlayTween(UI.IntroLogo, 0.3, {BackgroundTransparency = 1})
+    PlayTween(UI.IntroLogoStroke, 0.3, {Transparency = 1})
+    PlayTween(UI.IntroGlow, 0.3, {ImageTransparency = 1})
+    PlayTween(UI.IntroLogoScale, 0.3, {Scale = 0.85})
+    if logoText then
+        PlayTween(logoText, 0.25, {TextTransparency = 1})
+    end
+
+    task.wait(0.25)
+    if closing then return end
+
+    introActive = false
+    contentRevealed = true
+    UI.Content.Visible = true
+    PlayTween(UI.Decor, 0.6, {GroupTransparency = 0}, Enum.EasingStyle.Quad)
+
+    -- Progress animation while loading
+    PlayTween(UI.ProgressBar, 1.8, {Size = UDim2.fromScale(0.92, 1)}, Enum.EasingStyle.Quad)
+
+    SetStatus("Loading Nero Hub...", "Fetching script")
+    task.wait(0.4)
+
+    -- Run the actual loader
+    local ok, err = RunLoader()
+
+    if closing then return end
+
+    if ok then
+        SetStatus("Nero Hub loaded", "Enjoy!", false)
+        UI.StatusIcon.Image = GetAsset("check")
+        UI.StatusIcon.ImageColor3 = Colors.Success
+        UI.StatusText.TextColor3 = Colors.Success
+        introSpinning = false
+        UI.StatusIcon.Rotation = 0
+        PlayTween(UI.ProgressBar, 0.35, {Size = UDim2.fromScale(1, 1)})
+        task.wait(Config.SuccessDelay)
+        AnimateOut()
+    else
+        warn("[Nero] Loader failed: " .. tostring(err))
+        SetStatus("Failed to load", "Check console (F9)", true)
+        PlayTween(UI.ProgressBar, 0.3, {Size = UDim2.fromScale(1, 1)})
+        -- Keep UI open a bit so user can see the error
+        task.wait(4)
+        AnimateOut()
+    end
+end)
