@@ -1,0 +1,2218 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeroHub — Your Gaming World</title>
+  <meta name="description" content="Discover the NeroHub ecosystem. Explore games, follow updates and stay connected with the community." />
+  <meta property="og:title" content="NeroHub — Your Gaming World" />
+  <meta property="og:description" content="Discover the NeroHub ecosystem. Explore games, follow updates and stay connected with the community." />
+  <meta property="og:type" content="website" />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='9' fill='%23080808' stroke='%23252525' stroke-width='2'/%3E%3Cpath d='M12.5 29V11H16.2L24.5 23.2V11H28V29H24.3L16 16.8V29H12.5Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080808;
+      --bg-2: #101010;
+      --card: #141414;
+      --elevated: #191919;
+      --border: #252525;
+      --border-hover: #3a3a3a;
+      --text: #ffffff;
+      --muted: #929292;
+      --accent: #e5e5e5;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #ffffff; color: #080808; }
+    .btn-primary:hover { background: #e5e5e5; }
+    .btn-secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #ffffff;
+    }
+    .btn-secondary:hover { background: var(--elevated); border-color: var(--border-hover); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+    .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 10px; }
+    .btn-icon {
+      width: 36px; height: 36px; padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .btn-icon:hover { color: #ffffff; border-color: var(--border-hover); background: var(--elevated); }
+
+    /* Inputs */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: rgba(255,255,255,0.45); }
+    .textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid rgba(37,37,37,0.85);
+      background: rgba(8,8,8,0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-links { display: none; align-items: center; gap: 4px; }
+    .nav-link {
+      position: relative;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-radius: 8px;
+      transition: color 0.2s;
+    }
+    .nav-link:hover, .nav-link.active { color: #ffffff; }
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 12px; right: 12px; bottom: -13px;
+      height: 2px;
+      background: #ffffff;
+      border-radius: 99px;
+    }
+    .nav-actions { display: none; align-items: center; gap: 10px; }
+    .mobile-toggle { display: inline-flex; }
+    .mobile-menu {
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 14px 20px 20px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mobile-menu.open { display: flex; }
+
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+      .nav-actions { display: flex; }
+      .mobile-toggle { display: none; }
+      .mobile-menu.open { display: none; }
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      padding: 92px 0 100px;
+      text-align: center;
+    }
+    .hero-bg-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.045;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, #ffffff 1px, transparent 1px),
+        linear-gradient(to bottom, #ffffff 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .hero-glow {
+      position: absolute;
+      top: -180px;
+      left: 50%;
+      width: 680px;
+      height: 440px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+      animation: pulseGlow 8s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 0.9; }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+    }
+    .hero h1 {
+      margin: 24px auto 0;
+      max-width: 760px;
+      font-size: clamp(34px, 6vw, 60px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .hero p {
+      margin: 22px auto 0;
+      max-width: 600px;
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .hero-cta {
+      margin-top: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Stats bar */
+    .stats-strip {
+      background: var(--bg-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-bottom: none; }
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+      .stat-item {
+        padding: 30px 24px;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+      }
+      .stat-item:first-child { padding-left: 0; }
+      .stat-item:last-child { border-right: none; padding-right: 0; }
+    }
+
+    /* Sections & Cards */
+    .section { padding: 72px 0; }
+    .section-alt { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .section-title { font-size: clamp(24px, 3vw, 32px); font-weight: 600; letter-spacing: -0.02em; }
+    .section-desc { margin-top: 6px; font-size: 14px; color: var(--muted); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    @media (min-width: 700px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+      background: var(--elevated);
+    }
+
+    .empty-state {
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      border-radius: 20px;
+      padding: 68px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-state h3 { margin-top: 20px; font-size: 20px; font-weight: 600; }
+    .empty-state p { margin-top: 8px; max-width: 420px; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+    /* Game card */
+    .game-banner {
+      position: relative;
+      height: 175px;
+      background: var(--bg-2);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .game-banner img { width: 100%; height: 100%; object-fit: cover; }
+    .game-badges {
+      position: absolute; top: 12px; left: 12px;
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: rgba(8,8,8,0.85);
+      color: var(--accent);
+      backdrop-filter: blur(8px);
+    }
+    .badge-featured {
+      border-color: rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.14);
+      color: #ffffff;
+    }
+
+    /* Timeline */
+    .timeline {
+      border-left: 1px solid var(--border);
+      padding-left: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .timeline-item {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -32px;
+      top: 26px;
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid var(--bg);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 56px 0 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    @media (min-width: 768px) {
+      .footer-grid { grid-template-columns: 2fr 1fr 1fr; }
+    }
+    .footer-bottom {
+      margin-top: 44px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Admin Layout */
+    .admin-shell {
+      display: flex;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+    .admin-sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: #0b0b0b;
+      padding: 18px 14px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    @media (min-width: 960px) {
+      .admin-sidebar { display: flex; }
+    }
+    .admin-mobile-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+    }
+    .admin-mobile-overlay.open { display: flex; }
+    .admin-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .admin-nav-btn:hover { background: var(--card); color: #ffffff; }
+    .admin-nav-btn.active {
+      background: var(--elevated);
+      border-color: var(--border);
+      color: #ffffff;
+    }
+    .admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .admin-topbar {
+      height: 64px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8,8,8,0.9);
+      backdrop-filter: blur(14px);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .admin-content { padding: 28px 24px; max-width: 1120px; width: 100%; margin: 0 auto; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th {
+      background: var(--bg-2);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 18px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    td { padding: 15px 18px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .toast-stack {
+      position: fixed; bottom: 18px; right: 18px; z-index: 70;
+      display: flex; flex-direction: column; gap: 8px;
+      max-width: 360px; width: calc(100% - 36px);
+    }
+    .toast {
+      background: rgba(20,20,20,0.96);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      animation: fadeUp 0.25s ease forwards;
+    }
+    .toast.error { border-color: rgba(239,68,68,0.45); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeUp 0.3s ease forwards; }
+
+    /* Utilities */
+    .row { display: flex; flex-wrap: wrap; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    .muted { color: var(--muted); }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const OFFICIAL_DISCORD = "https://discord.gg/wRTnGSyjn7";
+      const STORAGE_KEY = "nerohub_db_v1";
+      const SESSION_KEY = "nerohub_session_v1";
+
+      const DEFAULT_STATE = {
+        owner: null, // { email, salt, hash, createdAt } — initialized by Zxwy on first visit
+        settings: {
+          siteName: "NeroHub",
+          siteDescription: "Discover the NeroHub ecosystem. Explore games, follow updates and stay connected with the community.",
+          heroHeading: "Your Gaming World. One Hub.",
+          heroDescription: "Discover the NeroHub ecosystem. Explore games, follow updates and stay connected with the community.",
+          discordUrl: OFFICIAL_DISCORD,
+          logoUrl: "",
+          faviconUrl: "",
+          footerText: "© 2026 NeroHub. All rights reserved.",
+          twitterUrl: "",
+          youtubeUrl: "",
+          githubUrl: "",
+          communityEnabled: true,
+          communityHeading: "Become Part of NeroHub",
+          communityDescription: "Connect with the community, stay updated and be part of what's coming next.",
+          communityButtonLabel: "Join Our Discord"
+        },
+        games: [],       // Starts strictly at 0
+        changelogs: [],  // Starts strictly at 0
+        activities: []   // Starts strictly at 0
+      };
+
+      // ============================
+      // SECURITY & HELPERS
+      // ============================
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeUrl(url, allowDataImage = false) {
+        if (!url || typeof url !== "string") return "";
+        const trimmed = url.trim();
+        if (!trimmed) return "";
+        if (allowDataImage && /^data:image\/(png|jpeg|jpg|webp|svg\+xml|x-icon);base64,/i.test(trimmed)) {
+          return trimmed;
+        }
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.toString();
+          }
+        } catch (_) {}
+        return "";
+      }
+
+      function slugify(text) {
+        return String(text || "")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s-]/g, "")
+          .replace(/\s+/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "—";
+        return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+      }
+
+      function uid() {
+        return (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+      }
+
+      async function sha256(text) {
+        if (crypto && crypto.subtle) {
+          const buf = new TextEncoder().encode(text);
+          const digest = await crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+        // Fallback for non-secure file:// contexts where crypto.subtle may be restricted
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+        }
+        return "fnv-" + (h >>> 0).toString(16);
+      }
+
+      // ============================
+      // STORAGE & STATE
+      // ============================
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            owner: parsed.owner || null,
+            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+            games: Array.isArray(parsed.games) ? parsed.games : [],
+            changelogs: Array.isArray(parsed.changelogs) ? parsed.changelogs : [],
+            activities: Array.isArray(parsed.activities) ? parsed.activities : []
+          };
+        } catch (_) {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      let db = loadDB();
+      let mobileMenuOpen = false;
+      let adminMobileOpen = false;
+      let gamesFilter = { q: "", category: "All", sort: "recent", featured: false };
+      let changelogFilter = "All";
+      let editingChangelogId = null;
+
+      function saveDB() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          applyBrandingMeta();
+        } catch (err) {
+          toast("Storage limit reached. Try using smaller images or image URLs.", "error");
+        }
+      }
+
+      function addActivity(action, details = "") {
+        db.activities.unshift({
+          id: uid(),
+          action,
+          details,
+          createdAt: new Date().toISOString()
+        });
+        if (db.activities.length > 40) db.activities.length = 40;
+      }
+
+      function getSession() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          const s = JSON.parse(raw);
+          if (!db.owner || s.email !== db.owner.email || s.expiresAt < Date.now()) {
+            return null;
+          }
+          return s;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function setSession(email) {
+        const session = {
+          email,
+          role: "owner",
+          expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      }
+
+      function clearSession() {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+
+      function isOwnerLoggedIn() {
+        return Boolean(getSession());
+      }
+
+      function applyBrandingMeta() {
+        document.title = (db.settings.siteName || "NeroHub") + " — Your Gaming World";
+        const fav = safeUrl(db.settings.faviconUrl, true);
+        if (fav) {
+          const link = document.getElementById("dynamic-favicon");
+          if (link) link.href = fav;
+        }
+      }
+
+      // ============================
+      // TOAST & CONFIRM MODAL
+      // ============================
+      function toast(message, type = "success") {
+        const root = document.getElementById("toast-root");
+        const el = document.createElement("div");
+        el.className = "toast " + (type === "error" ? "error" : "");
+        el.innerHTML = `<strong style="display:block;color:#fff;margin-bottom:2px;">${type === "error" ? "Notice" : "Success"}</strong><span style="color:#929292;">${esc(message)}</span>`;
+        root.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function openConfirm({ title, message, confirmText = "Delete", onConfirm }) {
+        const root = document.getElementById("modal-root");
+        root.innerHTML = `
+          <div class="modal-backdrop" role="dialog" aria-modal="true">
+            <div class="modal-box">
+              <h3 style="font-size:17px;font-weight:600;">${esc(title)}</h3>
+              <p style="margin-top:10px;font-size:14px;line-height:1.6;color:var(--muted);">${esc(message)}</p>
+              <div style="margin-top:22px;display:flex;justify-content:flex-end;gap:10px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="modal-cancel">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="modal-confirm">${esc(confirmText)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById("modal-cancel").onclick = () => { root.innerHTML = ""; };
+        document.getElementById("modal-confirm").onclick = () => {
+          root.innerHTML = "";
+          onConfirm();
+        };
+      }
+
+      // ============================
+      // SVG ICONS & BRANDING
+      // ============================
+      function logoSvg(size = 30, subtitle = "") {
+        const customLogo = safeUrl(db.settings.logoUrl, true);
+        const iconHtml = customLogo
+          ? `<img src="${esc(customLogo)}" alt="NeroHub" style="width:${size}px;height:${size}px;border-radius:8px;object-fit:cover;border:1px solid #2a2a2a;" />`
+          : `<svg width="${size}" height="${size}" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="38" height="38" rx="9" fill="#141414" stroke="#2A2A2A" stroke-width="1.5"/>
+              <path d="M12.5 29V11H16.2L24.5 23.2V11H28V29H24.3L16 16.8V29H12.5Z" fill="#FFFFFF"/>
+            </svg>`;
+        return `
+          <div style="display:inline-flex;align-items:center;gap:10px;user-select:none;">
+            ${iconHtml}
+            <div style="display:flex;flex-direction:column;line-height:1;">
+              <span style="font-size:15px;font-weight:600;letter-spacing:0.14em;color:#fff;">${esc((db.settings.siteName || "NEROHUB").toUpperCase())}</span>
+              ${subtitle ? `<span style="margin-top:4px;font-size:10px;font-weight:600;letter-spacing:0.16em;color:var(--muted);">${esc(subtitle)}</span>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      const DISCORD_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>`;
+
+      function emptyStateHtml(title, description, ctaHtml = "") {
+        return `
+          <div class="empty-state">
+            <svg width="80" height="80" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+              <rect x="10" y="10" width="68" height="68" rx="18" fill="#141414" stroke="#252525" stroke-width="1.5"/>
+              <rect x="24" y="24" width="40" height="40" rx="10" stroke="#303030" stroke-dasharray="4 4"/>
+              <path d="M36 52V36H39.4L48.6 46.8V36H52V52H48.6L39.4 41.2V52H36Z" fill="#929292"/>
+            </svg>
+            <h3>${esc(title)}</h3>
+            <p>${esc(description)}</p>
+            ${ctaHtml ? `<div style="margin-top:22px;">${ctaHtml}</div>` : ""}
+          </div>
+        `;
+      }
+
+      // ============================
+      // ROUTER
+      // ============================
+      function getRoute() {
+        const hash = window.location.hash || "#/";
+        const clean = hash.startsWith("#") ? hash.slice(1) : hash;
+        return clean || "/";
+      }
+
+      function navigate(path) {
+        window.location.hash = "#" + path;
+      }
+
+      // ============================
+      // PUBLIC LAYOUT & VIEWS
+      // ============================
+      function renderNavbar(route) {
+        const session = getSession();
+        const discordUrl = safeUrl(db.settings.discordUrl) || OFFICIAL_DISCORD;
+        const links = [
+          { label: "Home", path: "/" },
+          { label: "Games", path: "/games" },
+          { label: "Changelogs", path: "/changelogs" },
+          { label: "Community", path: "/community" },
+          { label: "About", path: "/about" }
+        ];
+
+        const navItemsHtml = links.map(item => {
+          const active = item.path === "/" ? route === "/" : route.startsWith(item.path);
+          return `<a href="#${item.path}" class="nav-link ${active ? "active" : ""}">${item.label}</a>`;
+        }).join("");
+
+        return `
+          <header class="navbar">
+            <div class="container nav-inner">
+              <a href="#/">${logoSvg(28)}</a>
+              <nav class="nav-links" aria-label="Primary">${navItemsHtml}</nav>
+              <div class="nav-actions">
+                <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" class="btn-icon" aria-label="Official Discord">${DISCORD_SVG}</a>
+                ${session
+                  ? `<a href="#/admin/overview" class="btn btn-secondary btn-sm" title="Owner Dashboard">
+                      <span style="width:20px;height:20px;border-radius:999px;background:#fff;color:#080808;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">Z</span>
+                      Zxwy
+                    </a>
+                    <button type="button" data-action="logout" class="btn btn-secondary btn-sm">Logout</button>`
+                  : `<a href="#/login" class="btn btn-primary btn-sm">Login</a>`
+                }
+              </div>
+              <button type="button" class="btn-icon mobile-toggle" data-action="toggle-mobile-nav" aria-label="Menu">
+                ${mobileMenuOpen ? "✕" : "☰"}
+              </button>
+            </div>
+            <div class="mobile-menu ${mobileMenuOpen ? "open" : ""}">
+              ${links.map(l => `<a href="#${l.path}" class="nav-link ${route === l.path ? "active" : ""}" data-action="close-mobile-nav">${l.label}</a>`).join("")}
+              <div style="display:flex;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--border);">
+                <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="flex:1;">${DISCORD_SVG} Discord</a>
+                ${session
+                  ? `<a href="#/admin/overview" class="btn btn-primary btn-sm" style="flex:1;">Dashboard</a>`
+                  : `<a href="#/login" class="btn btn-primary btn-sm" style="flex:1;">Login</a>`
+                }
+              </div>
+            </div>
+          </header>
+        `;
+      }
+
+      function renderFooter() {
+        const s = db.settings;
+        const discordUrl = safeUrl(s.discordUrl) || OFFICIAL_DISCORD;
+        return `
+          <footer class="footer">
+            <div class="container">
+              <div class="footer-grid">
+                <div>
+                  ${logoSvg(28)}
+                  <p style="margin-top:14px;max-width:340px;font-size:14px;line-height:1.65;color:var(--muted);">
+                    NeroHub is a gaming platform built to bring games, updates and community experiences together in one place.
+                  </p>
+                  <div style="margin-top:18px;">
+                    <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">${DISCORD_SVG} Join Official Discord</a>
+                  </div>
+                </div>
+                <div>
+                  <h4 style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">Platform</h4>
+                  <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--muted);">
+                    <a href="#/">Home</a>
+                    <a href="#/games">Games</a>
+                    <a href="#/changelogs">Changelogs</a>
+                    <a href="#/about">About</a>
+                  </div>
+                </div>
+                <div>
+                  <h4 style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px;">Community</h4>
+                  <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--muted);">
+                    <a href="#/community">Community</a>
+                    <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer">Support</a>
+                    <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer">Discord</a>
+                  </div>
+                </div>
+              </div>
+              <div class="footer-bottom">
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                  <span>${esc(s.footerText)}</span>
+                  <span>·</span>
+                  <span>Owner: Zxwy</span>
+                </div>
+                <div style="display:flex;gap:18px;">
+                  <a href="#/privacy">Privacy Policy</a>
+                  <a href="#/terms">Terms of Service</a>
+                </div>
+              </div>
+            </div>
+          </footer>
+        `;
+      }
+
+      function renderGameCard(game) {
+        const banner = safeUrl(game.bannerUrl, true);
+        const icon = safeUrl(game.iconUrl, true);
+        return `
+          <a href="#/game/${esc(game.slug)}" class="card card-hover" style="display:flex;flex-direction:column;">
+            <div class="game-banner">
+              ${banner
+                ? `<img src="${esc(banner)}" alt="${esc(game.title)}" loading="lazy" />`
+                : `<span style="font-size:12px;letter-spacing:0.22em;color:var(--muted);">NEROHUB</span>`
+              }
+              <div class="game-badges">
+                <span class="badge">${esc(game.category)}</span>
+                ${game.isFeatured ? `<span class="badge badge-featured">★ Featured</span>` : ""}
+              </div>
+            </div>
+            <div style="padding:20px;display:flex;flex-direction:column;flex:1;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                ${icon ? `<img src="${esc(icon)}" alt="" style="width:40px;height:40px;border-radius:10px;border:1px solid var(--border);object-fit:cover;" />` : ""}
+                <div style="min-width:0;flex:1;">
+                  <h3 class="truncate" style="font-size:16px;font-weight:600;">${esc(game.title)}</h3>
+                  <span style="font-size:12px;color:var(--muted);">v${esc(game.version)}</span>
+                </div>
+              </div>
+              <p style="margin-top:12px;font-size:14px;line-height:1.55;color:var(--muted);flex:1;">${esc(game.shortDescription)}</p>
+              <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+                <span>${esc(game.status || "Active")}</span>
+                <span style="color:#fff;">View details →</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }
+
+      function renderHomePage() {
+        const s = db.settings;
+        const discordUrl = safeUrl(s.discordUrl) || OFFICIAL_DISCORD;
+        const publishedGames = db.games.filter(g => g.isPublished);
+        const publishedUpdates = db.changelogs.filter(c => c.isPublished);
+
+        return `
+          <div class="fade-in">
+            <section class="hero">
+              <div class="hero-bg-grid"></div>
+              <div class="hero-glow"></div>
+              <div class="container" style="position:relative;">
+                <span class="hero-badge">THE NEROHUB EXPERIENCE</span>
+                <h1>${esc(s.heroHeading)}</h1>
+                <p>${esc(s.heroDescription)}</p>
+                <div class="hero-cta">
+                  <a href="#/games" class="btn btn-primary">Explore Games →</a>
+                  <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">${DISCORD_SVG} Join Discord</a>
+                </div>
+              </div>
+            </section>
+
+            <section class="stats-strip">
+              <div class="container stats-grid">
+                <div class="stat-item">
+                  <div class="stat-icon">🎮</div>
+                  <div>
+                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Games Available</div>
+                    <div style="margin-top:4px;font-size:22px;font-weight:600;">${publishedGames.length === 0 ? "0 — Coming Soon" : publishedGames.length}</div>
+                  </div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon">⚡</div>
+                  <div>
+                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Platform Updates</div>
+                    <div style="margin-top:4px;font-size:22px;font-weight:600;">${publishedUpdates.length === 0 ? "0 — Launch State" : publishedUpdates.length}</div>
+                  </div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon">${DISCORD_SVG}</div>
+                  <div>
+                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Community</div>
+                    <div style="margin-top:4px;font-size:18px;font-weight:600;">Official Discord Hub</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="container">
+                <div class="section-head">
+                  <div>
+                    <h2 class="section-title">Explore Our Games</h2>
+                    <p class="section-desc">Discover the games available across NeroHub.</p>
+                  </div>
+                  <a href="#/games" style="font-size:14px;font-weight:500;">View all games →</a>
+                </div>
+                ${publishedGames.length === 0
+                  ? emptyStateHtml("Nothing Here Yet", "We're preparing something special. New games will appear here soon.")
+                  : `<div class="grid-3">${publishedGames.slice(0, 3).map(renderGameCard).join("")}</div>`
+                }
+              </div>
+            </section>
+
+            <section class="section section-alt">
+              <div class="container">
+                <div class="section-head">
+                  <div>
+                    <h2 class="section-title">Latest Updates</h2>
+                    <p class="section-desc">Release notes and platform announcements.</p>
+                  </div>
+                  <a href="#/changelogs" style="font-size:14px;font-weight:500;">View changelogs →</a>
+                </div>
+                ${publishedUpdates.length === 0
+                  ? emptyStateHtml("No Updates Yet", "Check back later to see what's new on NeroHub.")
+                  : `<div class="grid-3">${publishedUpdates.slice(0, 3).map(c => `
+                      <a href="#/changelogs" class="card card-hover" style="padding:22px;">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+                          <span class="badge">${esc(c.version)}</span>
+                          <span>${fmtDate(c.publishedAt)}</span>
+                        </div>
+                        <h3 style="margin-top:14px;font-size:16px;font-weight:600;">${esc(c.title)}</h3>
+                        <p style="margin-top:8px;font-size:14px;line-height:1.55;color:var(--muted);">${esc(c.description.slice(0, 140))}${c.description.length > 140 ? "..." : ""}</p>
+                      </a>
+                    `).join("")}</div>`
+                }
+              </div>
+            </section>
+
+            ${s.communityEnabled ? `
+              <section class="section">
+                <div class="container">
+                  <div style="border:1px solid var(--border);border-radius:24px;background:linear-gradient(180deg, var(--card) 0%, var(--bg-2) 100%);padding:56px 24px;text-align:center;">
+                    <h2 class="section-title">${esc(s.communityHeading)}</h2>
+                    <p style="margin:12px auto 0;max-width:540px;font-size:15px;line-height:1.65;color:var(--muted);">${esc(s.communityDescription)}</p>
+                    <div style="margin-top:28px;">
+                      <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${DISCORD_SVG} ${esc(s.communityButtonLabel)}</a>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            ` : ""}
+
+            <section class="section section-alt" style="padding:52px 0;">
+              <div class="container">
+                <div style="border:1px solid var(--border);border-radius:18px;background:var(--card);padding:30px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;">
+                  <div style="max-width:640px;">
+                    <h2 style="font-size:20px;font-weight:600;">About NeroHub</h2>
+                    <p style="margin-top:8px;font-size:14px;line-height:1.65;color:var(--muted);">
+                      NeroHub is a gaming platform built to bring games, updates and community experiences together in one place.
+                    </p>
+                  </div>
+                  <div style="border:1px solid var(--border);background:var(--elevated);border-radius:12px;padding:12px 18px;font-size:14px;">
+                    <span class="muted">Owner: </span><strong>Zxwy</strong>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      function renderGamesPage() {
+        const published = db.games.filter(g => g.isPublished);
+        if (published.length === 0) {
+          return `
+            <div class="container section fade-in">
+              <div style="margin-bottom:32px;">
+                <h1 style="font-size:34px;font-weight:700;letter-spacing:-0.02em;">Explore Our Games</h1>
+                <p class="section-desc">Discover the games available across NeroHub.</p>
+              </div>
+              ${emptyStateHtml("Nothing Here Yet", "We're preparing something special. New games will appear here soon.")}
+            </div>
+          `;
+        }
+
+        const categories = ["All", ...new Set(published.map(g => g.category).filter(Boolean))];
+        const q = gamesFilter.q.trim().toLowerCase();
+        let filtered = published.filter(g => {
+          const matchQ = !q || g.title.toLowerCase().includes(q) || g.shortDescription.toLowerCase().includes(q) || g.description.toLowerCase().includes(q);
+          const matchCat = gamesFilter.category === "All" || g.category === gamesFilter.category;
+          const matchFeat = !gamesFilter.featured || g.isFeatured;
+          return matchQ && matchCat && matchFeat;
+        });
+
+        if (gamesFilter.sort === "featured") {
+          filtered.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+        } else if (gamesFilter.sort === "az") {
+          filtered.sort((a, b) => a.title.localeCompare(b.title));
+        } else {
+          filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        }
+
+        return `
+          <div class="container section fade-in">
+            <div style="margin-bottom:28px;">
+              <h1 style="font-size:34px;font-weight:700;letter-spacing:-0.02em;">Explore Our Games</h1>
+              <p class="section-desc">Discover the games available across NeroHub.</p>
+            </div>
+
+            <div style="border:1px solid var(--border);background:var(--bg-2);border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;">
+              <input id="games-search" class="input" style="flex:1;min-width:220px;" type="search" placeholder="Search games by name or description..." value="${esc(gamesFilter.q)}" />
+              <select id="games-category" class="select" style="width:auto;min-width:140px;">
+                ${categories.map(c => `<option value="${esc(c)}" ${gamesFilter.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+              </select>
+              <select id="games-sort" class="select" style="width:auto;min-width:155px;">
+                <option value="recent" ${gamesFilter.sort === "recent" ? "selected" : ""}>Recently Added</option>
+                <option value="featured" ${gamesFilter.sort === "featured" ? "selected" : ""}>Featured First</option>
+                <option value="az" ${gamesFilter.sort === "az" ? "selected" : ""}>Alphabetical</option>
+              </select>
+              <button type="button" data-action="toggle-featured-filter" class="btn btn-sm ${gamesFilter.featured ? "btn-primary" : "btn-secondary"}">★ Featured</button>
+            </div>
+
+            ${filtered.length === 0
+              ? emptyStateHtml("No Matching Games", "Try adjusting your search query or selected filters.")
+              : `<div class="grid-3">${filtered.map(renderGameCard).join("")}</div>`
+            }
+          </div>
+        `;
+      }
+
+      function renderGameDetailPage(slug) {
+        const game = db.games.find(g => g.slug === slug && g.isPublished);
+        if (!game) {
+          return `
+            <div class="container section fade-in" style="max-width:760px;">
+              ${emptyStateHtml("Game Not Found", "The requested game does not exist or has not been published yet.", `<a href="#/games" class="btn btn-secondary btn-sm">Back to Games</a>`)}
+            </div>
+          `;
+        }
+
+        const banner = safeUrl(game.bannerUrl, true);
+        const icon = safeUrl(game.iconUrl, true);
+        const ext = safeUrl(game.externalUrl);
+        const updates = db.changelogs.filter(c => c.isPublished && c.gameId === game.id);
+
+        return `
+          <div class="container section fade-in" style="max-width:960px;">
+            <a href="#/games" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-bottom:24px;">← Back to Games</a>
+
+            <div class="card">
+              <div class="game-banner" style="height:260px;">
+                ${banner ? `<img src="${esc(banner)}" alt="${esc(game.title)}" />` : `<span style="font-size:13px;letter-spacing:0.24em;color:var(--muted);">NEROHUB</span>`}
+              </div>
+              <div style="padding:28px;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px;">
+                  <div style="display:flex;align-items:center;gap:14px;">
+                    ${icon ? `<img src="${esc(icon)}" alt="" style="width:58px;height:58px;border-radius:14px;border:1px solid var(--border);object-fit:cover;" />` : ""}
+                    <div>
+                      <h1 style="font-size:28px;font-weight:700;">${esc(game.title)}</h1>
+                      <p style="margin-top:4px;font-size:14px;color:var(--muted);">${esc(game.shortDescription)}</p>
+                    </div>
+                  </div>
+                  ${ext ? `<a href="${esc(ext)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Link ↗</a>` : ""}
+                </div>
+
+                <div class="grid-4" style="margin-top:26px;padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+                  <div><div class="label">Category</div><div style="margin-top:4px;font-weight:500;">${esc(game.category)}</div></div>
+                  <div><div class="label">Version</div><div style="margin-top:4px;font-weight:500;">v${esc(game.version)}</div></div>
+                  <div><div class="label">Release Date</div><div style="margin-top:4px;font-weight:500;">${fmtDate(game.releaseDate || game.createdAt)}</div></div>
+                  <div><div class="label">Status</div><div style="margin-top:4px;font-weight:500;">${esc(game.status || "Active")}</div></div>
+                </div>
+
+                <div style="margin-top:24px;">
+                  <h2 style="font-size:17px;font-weight:600;">Overview</h2>
+                  <p style="margin-top:10px;white-space:pre-line;font-size:14px;line-height:1.7;color:var(--muted);">${esc(game.description)}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:28px;padding:26px;background:var(--bg-2);">
+              <h2 style="font-size:17px;font-weight:600;">Update History</h2>
+              ${updates.length === 0
+                ? `<p style="margin-top:10px;font-size:14px;color:var(--muted);">No updates published for this game yet.</p>`
+                : `<div style="margin-top:16px;display:flex;flex-direction:column;gap:12px;">
+                    ${updates.map(u => `
+                      <div style="border:1px solid var(--border);background:var(--card);border-radius:12px;padding:16px;">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+                          <strong style="color:#fff;">${esc(u.version)} · ${esc(u.category)}</strong>
+                          <span>${fmtDate(u.publishedAt)}</span>
+                        </div>
+                        <h3 style="margin-top:8px;font-size:15px;font-weight:600;">${esc(u.title)}</h3>
+                        <p style="margin-top:6px;white-space:pre-line;font-size:14px;color:var(--muted);">${esc(u.description)}</p>
+                      </div>
+                    `).join("")}
+                  </div>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function renderChangelogsPage() {
+        const published = db.changelogs.filter(c => c.isPublished);
+        const cats = ["All", "New Features", "Improvements", "Bug Fixes", "Announcements"];
+        const filtered = changelogFilter === "All" ? published : published.filter(c => c.category === changelogFilter);
+
+        return `
+          <div class="container section fade-in" style="max-width:860px;">
+            <div style="margin-bottom:28px;">
+              <h1 style="font-size:34px;font-weight:700;letter-spacing:-0.02em;">Changelogs</h1>
+              <p class="section-desc">Platform updates, feature releases, improvements and announcements.</p>
+            </div>
+
+            ${published.length === 0
+              ? emptyStateHtml("No Updates Yet", "Check back later to see what's new on NeroHub.")
+              : `
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;">
+                  ${cats.map(cat => `
+                    <button type="button" data-action="filter-changelog" data-cat="${esc(cat)}" class="btn btn-sm ${changelogFilter === cat ? "btn-primary" : "btn-secondary"}">${esc(cat)}</button>
+                  `).join("")}
+                </div>
+                ${filtered.length === 0
+                  ? emptyStateHtml("No Updates in This Category", "Select another category to view updates.")
+                  : `<div class="timeline">
+                      ${filtered.map(item => {
+                        const linkedGame = item.gameId ? db.games.find(g => g.id === item.gameId && g.isPublished) : null;
+                        const img = safeUrl(item.imageUrl, true);
+                        return `
+                          <article class="timeline-item">
+                            <span class="timeline-dot"></span>
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
+                              <span class="badge">${esc(item.version)}</span>
+                              <span class="badge" style="color:var(--muted);">${esc(item.category)}</span>
+                              ${linkedGame ? `<a href="#/game/${esc(linkedGame.slug)}" class="badge">${esc(linkedGame.title)}</a>` : ""}
+                              <span style="margin-left:auto;color:var(--muted);">${fmtDate(item.publishedAt)}</span>
+                            </div>
+                            <h3 style="margin-top:14px;font-size:18px;font-weight:600;">${esc(item.title)}</h3>
+                            <p style="margin-top:8px;white-space:pre-line;font-size:14px;line-height:1.65;color:var(--muted);">${esc(item.description)}</p>
+                            ${img ? `<img src="${esc(img)}" alt="${esc(item.title)}" style="margin-top:16px;max-height:320px;width:100%;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />` : ""}
+                          </article>
+                        `;
+                      }).join("")}
+                    </div>`
+                }
+              `
+            }
+          </div>
+        `;
+      }
+
+      function renderCommunityPage() {
+        const s = db.settings;
+        const discordUrl = safeUrl(s.discordUrl) || OFFICIAL_DISCORD;
+        if (!s.communityEnabled) {
+          return `<div class="container section fade-in" style="max-width:760px;">${emptyStateHtml("Community Section Unavailable", "This section is currently disabled by the NeroHub administrator.", `<a href="#/" class="btn btn-secondary btn-sm">Return Home</a>`)}</div>`;
+        }
+        return `
+          <div class="container section fade-in" style="max-width:920px;">
+            <div class="card" style="padding:56px 28px;text-align:center;">
+              <span class="hero-badge">OFFICIAL COMMUNITY</span>
+              <h1 style="margin-top:20px;font-size:clamp(28px,4vw,44px);font-weight:700;">${esc(s.communityHeading)}</h1>
+              <p style="margin:14px auto 0;max-width:540px;font-size:15px;line-height:1.65;color:var(--muted);">${esc(s.communityDescription)}</p>
+              <div style="margin-top:30px;">
+                <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${DISCORD_SVG} ${esc(s.communityButtonLabel)}</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAboutPage() {
+        const discordUrl = safeUrl(db.settings.discordUrl) || OFFICIAL_DISCORD;
+        return `
+          <div class="container section fade-in" style="max-width:840px;">
+            <div class="card" style="padding:40px;">
+              <h1 style="font-size:32px;font-weight:700;">About NeroHub</h1>
+              <p style="margin-top:14px;font-size:15px;line-height:1.7;color:var(--muted);">
+                NeroHub is a gaming platform built to bring games, updates and community experiences together in one place.
+              </p>
+              <div class="grid-2" style="margin-top:28px;">
+                <div style="border:1px solid var(--border);background:var(--bg-2);border-radius:14px;padding:18px;">
+                  <div class="label">Platform</div>
+                  <div style="margin-top:4px;font-size:17px;font-weight:600;">NeroHub</div>
+                </div>
+                <div style="border:1px solid var(--border);background:var(--bg-2);border-radius:14px;padding:18px;">
+                  <div class="label">Owner</div>
+                  <div style="margin-top:4px;font-size:17px;font-weight:600;">Zxwy</div>
+                </div>
+              </div>
+              <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border);">
+                <a href="${esc(discordUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">${DISCORD_SVG} Join Official Discord</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLegalPage(type) {
+        const isPrivacy = type === "privacy";
+        return `
+          <div class="container section fade-in" style="max-width:760px;">
+            <h1 style="font-size:30px;font-weight:700;">${isPrivacy ? "Privacy Policy" : "Terms of Service"}</h1>
+            <p style="margin-top:6px;font-size:12px;color:var(--muted);">Last updated: 2026 · NeroHub (Owner: Zxwy)</p>
+            <div style="margin-top:24px;display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:1.7;color:var(--muted);">
+              ${isPrivacy
+                ? `<p>This Privacy Policy template outlines how NeroHub handles platform data. Customize this document as needed before public deployment.</p><p>In browser-only mode, data is stored strictly on your local device. External Discord links are governed by Discord's privacy policy.</p>`
+                : `<p>This Terms of Service template governs usage of NeroHub. Customize these terms for your community requirements before launch.</p><p>By using NeroHub, you agree not to misuse platform links or attempt unauthorized administrative access.</p>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLoginPage() {
+        if (isOwnerLoggedIn()) {
+          navigate("/admin/overview");
+          return "";
+        }
+
+        const isInitialized = Boolean(db.owner);
+
+        return `
+          <div class="container section fade-in" style="display:flex;justify-content:center;align-items:center;min-height:70vh;">
+            <div class="card" style="width:100%;max-width:430px;padding:34px;">
+              <div style="text-align:center;margin-bottom:26px;">
+                ${logoSvg(32)}
+                <h1 style="margin-top:18px;font-size:21px;font-weight:600;">
+                  ${isInitialized ? "Sign in to NeroHub" : "Initialize Owner Account (Zxwy)"}
+                </h1>
+                <p style="margin-top:6px;font-size:13px;color:var(--muted);">
+                  ${isInitialized
+                    ? "Enter your owner credentials to open the NeroHub Control Center."
+                    : "First-time browser setup: create Zxwy's owner password to unlock the dashboard."
+                  }
+                </p>
+              </div>
+
+              <form id="auth-form" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="field">
+                  <label class="label">Owner Email</label>
+                  <input class="input" type="email" name="email" required placeholder="zxwy@nerohub.local" value="${isInitialized ? "" : "zxwy@nerohub.local"}" />
+                </div>
+                <div class="field">
+                  <label class="label">Password ${isInitialized ? "" : "(min 6 characters)"}</label>
+                  <input class="input" type="password" name="password" required minlength="6" placeholder="••••••••••••" />
+                </div>
+                ${!isInitialized ? `
+                  <div class="field">
+                    <label class="label">Confirm Password</label>
+                    <input class="input" type="password" name="confirm" required minlength="6" placeholder="••••••••••••" />
+                  </div>
+                ` : ""}
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
+                  ${isInitialized ? "Sign In" : "Create Owner Account & Enter Dashboard"}
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      // ============================
+      // PRIVATE OWNER DASHBOARD
+      // ============================
+      function renderAdminShell(route, innerHtml) {
+        if (!isOwnerLoggedIn()) {
+          navigate("/login");
+          return "";
+        }
+
+        const session = getSession();
+        const links = [
+          { label: "Overview", path: "/admin/overview", icon: "◫" },
+          { label: "Games", path: "/admin/games", icon: "🎮" },
+          { label: "Changelogs", path: "/admin/changelogs", icon: "↺" },
+          { label: "Community", path: "/admin/community", icon: "👥" },
+          { label: "Website Settings", path: "/admin/settings", icon: "⚙" },
+          { label: "Account", path: "/admin/account", icon: "👤" }
+        ];
+
+        const sidebarInner = `
+          <div>
+            <div style="padding:8px 10px 24px;">
+              ${logoSvg(28, "NEROHUB ADMIN")}
+            </div>
+            <nav style="display:flex;flex-direction:column;gap:4px;">
+              ${links.map(l => {
+                const active = route === l.path || (l.path !== "/admin/overview" && route.startsWith(l.path));
+                return `<button type="button" class="admin-nav-btn ${active ? "active" : ""}" data-nav="${l.path}"><span>${l.icon}</span><span>${l.label}</span></button>`;
+              }).join("")}
+            </nav>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:14px;">
+            <a href="#/" class="btn btn-secondary btn-sm" style="justify-content:space-between;">Open Public Site ↗</a>
+            <button type="button" data-action="logout" class="admin-nav-btn" style="color:#fca5a5;"><span>⎋</span><span>Logout</span></button>
+          </div>
+        `;
+
+        return `
+          <div class="admin-shell">
+            <aside class="admin-sidebar">${sidebarInner}</aside>
+
+            <div class="admin-mobile-overlay ${adminMobileOpen ? "open" : ""}">
+              <div style="position:fixed;inset:0;background:rgba(0,0,0,0.72);" data-action="close-admin-nav"></div>
+              <aside style="position:relative;z-index:10;width:256px;height:100%;background:#0b0b0b;border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between;">
+                ${sidebarInner}
+              </aside>
+            </div>
+
+            <div class="admin-main">
+              <header class="admin-topbar">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <button type="button" class="btn-icon mobile-toggle" data-action="open-admin-nav">☰</button>
+                  <span style="font-size:13px;font-weight:500;color:var(--muted);">Owner Control Center</span>
+                </div>
+                <a href="#/admin/account" style="display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:var(--card);border-radius:12px;padding:6px 12px;font-size:12px;">
+                  <span style="width:24px;height:24px;border-radius:999px;background:#fff;color:#080808;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">Z</span>
+                  <div>
+                    <div style="font-weight:600;">Zxwy (Owner)</div>
+                    <div style="font-size:11px;color:var(--muted);">${esc(session.email)}</div>
+                  </div>
+                </a>
+              </header>
+              <div class="admin-content fade-in">${innerHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdminOverview() {
+        const total = db.games.length;
+        const published = db.games.filter(g => g.isPublished).length;
+        const drafts = total - published;
+        const totalUpdates = db.changelogs.length;
+
+        return `
+          <div style="display:flex;flex-direction:column;gap:26px;">
+            <div>
+              <h1 style="font-size:24px;font-weight:700;">Dashboard Overview</h1>
+              <p class="section-desc">Real-time platform status and administration controls for NeroHub.</p>
+            </div>
+
+            <div class="grid-4">
+              <div class="card" style="padding:20px;"><div class="label">Total Games</div><div style="margin-top:10px;font-size:30px;font-weight:700;">${total}</div></div>
+              <div class="card" style="padding:20px;"><div class="label">Published Games</div><div style="margin-top:10px;font-size:30px;font-weight:700;">${published}</div></div>
+              <div class="card" style="padding:20px;"><div class="label">Draft Games</div><div style="margin-top:10px;font-size:30px;font-weight:700;">${drafts}</div></div>
+              <div class="card" style="padding:20px;"><div class="label">Total Changelogs</div><div style="margin-top:10px;font-size:30px;font-weight:700;">${totalUpdates}</div></div>
+            </div>
+
+            <div class="card" style="padding:22px;">
+              <h2 style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Quick Actions</h2>
+              <div class="grid-4" style="margin-top:14px;">
+                <a href="#/admin/games/create" class="btn btn-primary btn-sm">+ Add Game</a>
+                <a href="#/admin/changelogs" class="btn btn-secondary btn-sm">Create Changelog</a>
+                <a href="#/admin/settings" class="btn btn-secondary btn-sm">Edit Website</a>
+                <a href="#/" class="btn btn-secondary btn-sm">Open Public Website ↗</a>
+              </div>
+            </div>
+
+            <div class="card" style="padding:22px;">
+              <h2 style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Recent Activity</h2>
+              ${db.activities.length === 0
+                ? `<p style="margin-top:14px;font-size:14px;color:var(--muted);">No administrative activity recorded yet. Actions you take will appear here.</p>`
+                : `<div style="margin-top:12px;">
+                    ${db.activities.slice(0, 10).map(a => `
+                      <div style="display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px;">
+                        <div><strong>${esc(a.action)}</strong>${a.details ? `<span class="muted"> — ${esc(a.details)}</span>` : ""}</div>
+                        <span class="muted" style="font-size:12px;white-space:nowrap;">${fmtDate(a.createdAt)}</span>
+                      </div>
+                    `).join("")}
+                  </div>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdminGames() {
+        return `
+          <div style="display:flex;flex-direction:column;gap:22px;">
+            <div class="section-head" style="margin-bottom:0;">
+              <div>
+                <h1 style="font-size:24px;font-weight:700;">Games Management</h1>
+                <p class="section-desc">Create, edit, publish or remove games on NeroHub.</p>
+              </div>
+              <a href="#/admin/games/create" class="btn btn-primary btn-sm">+ Add Game</a>
+            </div>
+
+            ${db.games.length === 0
+              ? emptyStateHtml("No Games Created Yet", "Your catalog starts empty. Create a draft or publish your first game whenever ready.", `<a href="#/admin/games/create" class="btn btn-primary btn-sm">Add First Game</a>`)
+              : `<div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Game</th>
+                        <th>Category</th>
+                        <th>Version</th>
+                        <th>Visibility</th>
+                        <th style="text-align:right;">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${db.games.map(g => `
+                        <tr>
+                          <td>
+                            <div style="font-weight:600;">${esc(g.title)}</div>
+                            <div style="font-size:12px;color:var(--muted);">/${esc(g.slug)}</div>
+                          </td>
+                          <td class="muted">${esc(g.category)}</td>
+                          <td class="muted">v${esc(g.version)}</td>
+                          <td>
+                            <span class="badge" style="${g.isPublished ? "background:rgba(255,255,255,0.12);color:#fff;" : "color:var(--muted);"}">
+                              ${g.isPublished ? "Published" : "Draft"}
+                            </span>
+                          </td>
+                          <td>
+                            <div style="display:flex;justify-content:flex-end;gap:6px;">
+                              <button type="button" class="btn-icon" title="Toggle Featured" data-action="toggle-game-featured" data-id="${esc(g.id)}" style="${g.isFeatured ? "background:#fff;color:#080808;" : ""}">★</button>
+                              <button type="button" class="btn-icon" title="${g.isPublished ? "Unpublish" : "Publish"}" data-action="toggle-game-publish" data-id="${esc(g.id)}">${g.isPublished ? "👁" : "◌"}</button>
+                              <a href="#/admin/games/edit/${esc(g.id)}" class="btn-icon" title="Edit">✎</a>
+                              <button type="button" class="btn-icon" title="Delete" data-action="delete-game" data-id="${esc(g.id)}" style="color:#fca5a5;">🗑</button>
+                            </div>
+                          </td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>`
+            }
+          </div>
+        `;
+      }
+
+      function renderAdminGameForm(editId = null) {
+        const g = editId ? db.games.find(item => item.id === editId) : null;
+        if (editId && !g) {
+          return emptyStateHtml("Game Not Found", "This game no longer exists.", `<a href="#/admin/games" class="btn btn-secondary btn-sm">Back to Games</a>`);
+        }
+
+        return `
+          <div style="max-width:820px;display:flex;flex-direction:column;gap:20px;">
+            <div>
+              <h1 style="font-size:24px;font-weight:700;">${g ? "Edit Game" : "Create Game"}</h1>
+              <p class="section-desc">Fill in the game details. Drafts stay hidden from the public website.</p>
+            </div>
+
+            <form id="game-form" data-edit-id="${g ? esc(g.id) : ""}" class="card" style="padding:26px;display:flex;flex-direction:column;gap:18px;">
+              <div class="grid-2">
+                <div class="field">
+                  <label class="label">1. Game Name *</label>
+                  <input class="input" id="gf-title" name="title" required value="${esc(g ? g.title : "")}" />
+                </div>
+                <div class="field">
+                  <label class="label">2. URL Slug *</label>
+                  <input class="input" id="gf-slug" name="slug" required pattern="[a-z0-9-]+" value="${esc(g ? g.slug : "")}" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label">3. Short Description *</label>
+                <input class="input" name="shortDescription" required maxlength="220" value="${esc(g ? g.shortDescription : "")}" />
+              </div>
+
+              <div class="field">
+                <label class="label">4. Full Description *</label>
+                <textarea class="textarea" name="description" required rows="5">${esc(g ? g.description : "")}</textarea>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label class="label">5. Game Icon (URL or Upload)</label>
+                  <div style="display:flex;gap:8px;">
+                    <input class="input" id="gf-icon" name="iconUrl" placeholder="https://... or upload" value="${esc(g ? g.iconUrl : "")}" />
+                    <label class="btn btn-secondary btn-sm" style="white-space:nowrap;">Upload<input type="file" accept="image/*" hidden data-upload-target="gf-icon" /></label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label">6. Game Banner (URL or Upload)</label>
+                  <div style="display:flex;gap:8px;">
+                    <input class="input" id="gf-banner" name="bannerUrl" placeholder="https://... or upload" value="${esc(g ? g.bannerUrl : "")}" />
+                    <label class="btn btn-secondary btn-sm" style="white-space:nowrap;">Upload<input type="file" accept="image/*" hidden data-upload-target="gf-banner" /></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-4">
+                <div class="field">
+                  <label class="label">7. Category *</label>
+                  <input class="input" name="category" required value="${esc(g ? g.category : "Action")}" />
+                </div>
+                <div class="field">
+                  <label class="label">8. Version *</label>
+                  <input class="input" name="version" required value="${esc(g ? g.version : "1.0.0")}" />
+                </div>
+                <div class="field">
+                  <label class="label">Status</label>
+                  <input class="input" name="status" value="${esc(g ? g.status : "Active")}" />
+                </div>
+                <div class="field">
+                  <label class="label">Release Date</label>
+                  <input class="input" type="date" name="releaseDate" value="${esc(g && g.releaseDate ? g.releaseDate : "")}" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label">9. External / Download URL (optional)</label>
+                <input class="input" type="url" name="externalUrl" placeholder="https://..." value="${esc(g ? g.externalUrl : "")}" />
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:24px;padding-top:12px;border-top:1px solid var(--border);font-size:14px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="checkbox" name="isPublished" ${g && g.isPublished ? "checked" : ""} /> 10. Publish publicly
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="checkbox" name="isFeatured" ${g && g.isFeatured ? "checked" : ""} /> 11. Feature game
+                </label>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <a href="#/admin/games" class="btn btn-secondary btn-sm">Cancel</a>
+                <button type="submit" class="btn btn-primary btn-sm">${g ? "Save Changes" : "Create Game"}</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+
+      function renderAdminChangelogs() {
+        const editing = editingChangelogId ? db.changelogs.find(c => c.id === editingChangelogId) : null;
+        const cats = ["New Features", "Improvements", "Bug Fixes", "Announcements"];
+
+        return `
+          <div style="max-width:900px;display:flex;flex-direction:column;gap:24px;">
+            <div>
+              <h1 style="font-size:24px;font-weight:700;">Changelog Management</h1>
+              <p class="section-desc">Create, publish or draft platform and game updates.</p>
+            </div>
+
+            <form id="changelog-form" class="card" style="padding:24px;display:flex;flex-direction:column;gap:14px;">
+              <h2 style="font-size:16px;font-weight:600;">${editing ? "Edit Update" : "Create Update"}</h2>
+              <div class="grid-2">
+                <input class="input" name="title" required placeholder="Update title" value="${esc(editing ? editing.title : "")}" />
+                <input class="input" name="version" required placeholder="Version (e.g. 1.0.0)" value="${esc(editing ? editing.version : "1.0.0")}" />
+              </div>
+              <div class="grid-3">
+                <select class="select" name="category">
+                  ${cats.map(c => `<option value="${esc(c)}" ${editing && editing.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+                </select>
+                <select class="select" name="gameId">
+                  <option value="">Platform-wide (No Game)</option>
+                  ${db.games.map(g => `<option value="${esc(g.id)}" ${editing && editing.gameId === g.id ? "selected" : ""}>${esc(g.title)}</option>`).join("")}
+                </select>
+                <input class="input" type="date" name="publishedAt" value="${esc(editing ? editing.publishedAt.slice(0, 10) : new Date().toISOString().slice(0, 10))}" />
+              </div>
+              <textarea class="textarea" name="description" required placeholder="Update description...">${esc(editing ? editing.description : "")}</textarea>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;">
+                  <input type="checkbox" name="isPublished" ${editing && editing.isPublished ? "checked" : ""} /> Publish publicly
+                </label>
+                <div style="display:flex;gap:8px;">
+                  ${editing ? `<button type="button" data-action="cancel-edit-changelog" class="btn btn-secondary btn-sm">Cancel</button>` : ""}
+                  <button type="submit" class="btn btn-primary btn-sm">${editing ? "Update Entry" : "Save Changelog"}</button>
+                </div>
+              </div>
+            </form>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${db.changelogs.length === 0
+                ? `<div class="card" style="padding:32px;text-align:center;font-size:14px;color:var(--muted);">No changelogs created yet.</div>`
+                : db.changelogs.map(c => `
+                    <div class="card" style="padding:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                      <div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);">
+                          <span class="badge">${esc(c.version)}</span>
+                          <span>${esc(c.category)}</span>
+                          <span>· ${fmtDate(c.publishedAt)}</span>
+                          <span style="color:${c.isPublished ? "#fff" : "var(--muted)"};">· ${c.isPublished ? "Published" : "Draft"}</span>
+                        </div>
+                        <div style="margin-top:6px;font-weight:600;">${esc(c.title)}</div>
+                      </div>
+                      <div style="display:flex;gap:6px;">
+                        <button type="button" class="btn-icon" data-action="toggle-changelog-publish" data-id="${esc(c.id)}" title="Publish/Unpublish">${c.isPublished ? "👁" : "◌"}</button>
+                        <button type="button" class="btn-icon" data-action="edit-changelog" data-id="${esc(c.id)}" title="Edit">✎</button>
+                        <button type="button" class="btn-icon" data-action="delete-changelog" data-id="${esc(c.id)}" title="Delete" style="color:#fca5a5;">🗑</button>
+                      </div>
+                    </div>
+                  `).join("")
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdminCommunity() {
+        const s = db.settings;
+        return `
+          <div style="max-width:720px;display:flex;flex-direction:column;gap:20px;">
+            <div>
+              <h1 style="font-size:24px;font-weight:700;">Community Settings</h1>
+              <p class="section-desc">Manage Discord invitation URL and public community sections.</p>
+            </div>
+            <form id="community-form" class="card" style="padding:26px;display:flex;flex-direction:column;gap:16px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;">
+                <input type="checkbox" name="communityEnabled" ${s.communityEnabled ? "checked" : ""} /> Enable public Community sections
+              </label>
+              <div class="field"><label class="label">Official Discord URL</label><input class="input" type="url" required name="discordUrl" value="${esc(s.discordUrl)}" /></div>
+              <div class="field"><label class="label">Community Heading</label><input class="input" required name="communityHeading" value="${esc(s.communityHeading)}" /></div>
+              <div class="field"><label class="label">Community Description</label><textarea class="textarea" required name="communityDescription" rows="3">${esc(s.communityDescription)}</textarea></div>
+              <div class="field"><label class="label">Button Label</label><input class="input" required name="communityButtonLabel" value="${esc(s.communityButtonLabel)}" /></div>
+              <div><button type="submit" class="btn btn-primary btn-sm">Save Community Settings</button></div>
+            </form>
+          </div>
+        `;
+      }
+
+      function renderAdminSettings() {
+        const s = db.settings;
+        return `
+          <div style="max-width:820px;display:flex;flex-direction:column;gap:22px;">
+            <div>
+              <h1 style="font-size:24px;font-weight:700;">Website Settings</h1>
+              <p class="section-desc">Configure global NeroHub branding, hero text, and backups.</p>
+            </div>
+
+            <form id="settings-form" class="card" style="padding:26px;display:flex;flex-direction:column;gap:16px;">
+              <div class="grid-2">
+                <div class="field"><label class="label">Website Title</label><input class="input" required name="siteName" value="${esc(s.siteName)}" /></div>
+                <div class="field"><label class="label">Discord Invitation URL</label><input class="input" type="url" required name="discordUrl" value="${esc(s.discordUrl)}" /></div>
+              </div>
+              <div class="field"><label class="label">Website Description</label><textarea class="textarea" required name="siteDescription" rows="2">${esc(s.siteDescription)}</textarea></div>
+              <div class="field"><label class="label">Homepage Hero Heading</label><input class="input" required name="heroHeading" value="${esc(s.heroHeading)}" /></div>
+              <div class="field"><label class="label">Homepage Hero Description</label><textarea class="textarea" required name="heroDescription" rows="2">${esc(s.heroDescription)}</textarea></div>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="label">Custom Logo (URL or Upload)</label>
+                  <div style="display:flex;gap:8px;">
+                    <input class="input" id="sf-logo" name="logoUrl" value="${esc(s.logoUrl)}" />
+                    <label class="btn btn-secondary btn-sm">Upload<input type="file" accept="image/*" hidden data-upload-target="sf-logo" /></label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label">Custom Favicon (URL or Upload)</label>
+                  <div style="display:flex;gap:8px;">
+                    <input class="input" id="sf-favicon" name="faviconUrl" value="${esc(s.faviconUrl)}" />
+                    <label class="btn btn-secondary btn-sm">Upload<input type="file" accept="image/*" hidden data-upload-target="sf-favicon" /></label>
+                  </div>
+                </div>
+              </div>
+              <div class="field"><label class="label">Footer Text</label><input class="input" required name="footerText" value="${esc(s.footerText)}" /></div>
+              <div><button type="submit" class="btn btn-primary btn-sm">Save Settings</button></div>
+            </form>
+
+            <div class="card" style="padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+              <div>
+                <h2 style="font-size:15px;font-weight:600;">Backup & Restore Data</h2>
+                <p style="margin-top:4px;font-size:12px;color:var(--muted);">Export your games, changelogs, and settings as a JSON file.</p>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" data-action="export-backup" class="btn btn-secondary btn-sm">Export JSON</button>
+                <label class="btn btn-secondary btn-sm">Import JSON<input type="file" accept="application/json" hidden id="import-json-input" /></label>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdminAccount() {
+        const session = getSession();
+        return `
+          <div style="max-width:720px;display:flex;flex-direction:column;gap:20px;">
+            <div>
+              <h1 style="font-size:24px;font-weight:700;">Account Settings</h1>
+              <p class="section-desc">Manage owner credentials and active session.</p>
+            </div>
+
+            <div class="card" style="padding:24px;">
+              <h2 style="font-size:15px;font-weight:600;">Owner Information</h2>
+              <div class="grid-3" style="margin-top:16px;">
+                <div><div class="label">Owner</div><div style="margin-top:4px;font-weight:600;">Zxwy</div></div>
+                <div><div class="label">Email</div><div style="margin-top:4px;font-weight:500;">${esc(session.email)}</div></div>
+                <div><div class="label">Role</div><div style="margin-top:4px;font-weight:500;">Owner (Admin)</div></div>
+              </div>
+            </div>
+
+            <form id="password-form" class="card" style="padding:24px;display:flex;flex-direction:column;gap:14px;">
+              <h2 style="font-size:15px;font-weight:600;">Change Password</h2>
+              <div class="grid-2">
+                <input class="input" type="password" name="password" required minlength="6" placeholder="New password" />
+                <input class="input" type="password" name="confirm" required minlength="6" placeholder="Confirm new password" />
+              </div>
+              <div><button type="submit" class="btn btn-primary btn-sm">Update Password</button></div>
+            </form>
+
+            <div class="card" style="padding:22px;display:flex;justify-content:space-between;align-items:center;gap:14px;">
+              <div>
+                <h2 style="font-size:15px;font-weight:600;">Session</h2>
+                <p style="margin-top:4px;font-size:12px;color:var(--muted);">Sign out of your owner session.</p>
+              </div>
+              <button type="button" data-action="logout" class="btn btn-danger btn-sm">Logout</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ============================
+      // MAIN RENDERER
+      // ============================
+      function render() {
+        const route = getRoute();
+        const app = document.getElementById("app");
+        applyBrandingMeta();
+
+        if (route.startsWith("/admin")) {
+          if (!isOwnerLoggedIn()) {
+            navigate("/login");
+            return;
+          }
+          let inner = "";
+          if (route === "/admin" || route === "/admin/overview") inner = renderAdminOverview();
+          else if (route === "/admin/games") inner = renderAdminGames();
+          else if (route === "/admin/games/create") inner = renderAdminGameForm(null);
+          else if (route.startsWith("/admin/games/edit/")) inner = renderAdminGameForm(route.replace("/admin/games/edit/", ""));
+          else if (route === "/admin/changelogs") inner = renderAdminChangelogs();
+          else if (route === "/admin/community") inner = renderAdminCommunity();
+          else if (route === "/admin/settings") inner = renderAdminSettings();
+          else if (route === "/admin/account") inner = renderAdminAccount();
+          else inner = renderAdminOverview();
+
+          app.innerHTML = renderAdminShell(route, inner);
+          bindPageEvents();
+          return;
+        }
+
+        let main = "";
+        if (route === "/") main = renderHomePage();
+        else if (route === "/games") main = renderGamesPage();
+        else if (route.startsWith("/game/")) main = renderGameDetailPage(route.replace("/game/", ""));
+        else if (route === "/changelogs") main = renderChangelogsPage();
+        else if (route === "/community") main = renderCommunityPage();
+        else if (route === "/about") main = renderAboutPage();
+        else if (route === "/privacy") main = renderLegalPage("privacy");
+        else if (route === "/terms") main = renderLegalPage("terms");
+        else if (route === "/login") main = renderLoginPage();
+        else main = renderHomePage();
+
+        app.innerHTML = `
+          ${renderNavbar(route)}
+          <main style="flex:1;">${main}</main>
+          ${renderFooter()}
+        `;
+        bindPageEvents();
+      }
+
+      // ============================
+      // EVENT BINDINGS
+      // ============================
+      function bindPageEvents() {
+        // Games Explorer Search & Filters
+        const searchEl = document.getElementById("games-search");
+        if (searchEl) {
+          searchEl.addEventListener("input", (e) => {
+            gamesFilter.q = e.target.value;
+            render();
+            const el = document.getElementById("games-search");
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+          });
+        }
+        const catEl = document.getElementById("games-category");
+        if (catEl) catEl.addEventListener("change", (e) => { gamesFilter.category = e.target.value; render(); });
+        const sortEl = document.getElementById("games-sort");
+        if (sortEl) sortEl.addEventListener("change", (e) => { gamesFilter.sort = e.target.value; render(); });
+
+        // Auto slug in Game Form
+        const gfTitle = document.getElementById("gf-title");
+        const gfSlug = document.getElementById("gf-slug");
+        const gameForm = document.getElementById("game-form");
+        if (gfTitle && gfSlug && gameForm) {
+          let manualSlug = Boolean(gameForm.dataset.editId);
+          gfSlug.addEventListener("input", () => { manualSlug = true; gfSlug.value = slugify(gfSlug.value); });
+          gfTitle.addEventListener("input", () => { if (!manualSlug) gfSlug.value = slugify(gfTitle.value); });
+        }
+
+        // Auth Form
+        const authForm = document.getElementById("auth-form");
+        if (authForm) {
+          authForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const fd = new FormData(authForm);
+            const email = String(fd.get("email") || "").trim().toLowerCase();
+            const password = String(fd.get("password") || "");
+
+            if (!db.owner) {
+              const confirm = String(fd.get("confirm") || "");
+              if (password !== confirm) {
+                toast("Passwords do not match.", "error");
+                return;
+              }
+              const salt = uid();
+              const hash = await sha256(salt + ":" + password);
+              db.owner = { email, salt, hash, createdAt: new Date().toISOString() };
+              addActivity("Owner account initialized", email);
+              saveDB();
+              setSession(email);
+              toast("Owner account created. Welcome, Zxwy.");
+              navigate("/admin/overview");
+              return;
+            }
+
+            const attemptHash = await sha256(db.owner.salt + ":" + password);
+            if (email !== db.owner.email || attemptHash !== db.owner.hash) {
+              toast("Invalid owner email or password.", "error");
+              return;
+            }
+            setSession(email);
+            toast("Signed in as Zxwy.");
+            navigate("/admin/overview");
+          });
+        }
+
+        // Game Form Submit
+        if (gameForm) {
+          gameForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const fd = new FormData(gameForm);
+            const editId = gameForm.dataset.editId;
+            const title = String(fd.get("title") || "").trim();
+            const slug = slugify(String(fd.get("slug") || ""));
+            if (!slug) { toast("Valid URL slug required.", "error"); return; }
+
+            const duplicate = db.games.find(g => g.slug === slug && g.id !== editId);
+            if (duplicate) { toast("A game with this slug already exists.", "error"); return; }
+
+            const gameData = {
+              id: editId || uid(),
+              title,
+              slug,
+              shortDescription: String(fd.get("shortDescription") || "").trim(),
+              description: String(fd.get("description") || "").trim(),
+              iconUrl: String(fd.get("iconUrl") || "").trim(),
+              bannerUrl: String(fd.get("bannerUrl") || "").trim(),
+              category: String(fd.get("category") || "Action").trim(),
+              version: String(fd.get("version") || "1.0.0").trim(),
+              status: String(fd.get("status") || "Active").trim(),
+              releaseDate: String(fd.get("releaseDate") || ""),
+              externalUrl: String(fd.get("externalUrl") || "").trim(),
+              isPublished: fd.get("isPublished") === "on",
+              isFeatured: fd.get("isFeatured") === "on",
+              createdAt: editId ? (db.games.find(g => g.id === editId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            };
+
+            if (editId) {
+              db.games = db.games.map(g => g.id === editId ? gameData : g);
+              addActivity("Game updated", gameData.title);
+              toast("Game updated.");
+            } else {
+              db.games.unshift(gameData);
+              addActivity(gameData.isPublished ? "Game created & published" : "Game draft created", gameData.title);
+              toast("Game created.");
+            }
+            saveDB();
+            navigate("/admin/games");
+          });
+        }
+
+        // Changelog Form Submit
+        const changelogForm = document.getElementById("changelog-form");
+        if (changelogForm) {
+          changelogForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const fd = new FormData(changelogForm);
+            const entry = {
+              id: editingChangelogId || uid(),
+              title: String(fd.get("title") || "").trim(),
+              version: String(fd.get("version") || "1.0.0").trim(),
+              category: String(fd.get("category") || "New Features"),
+              gameId: String(fd.get("gameId") || ""),
+              publishedAt: new Date(String(fd.get("publishedAt") || new Date().toISOString().slice(0, 10))).toISOString(),
+              description: String(fd.get("description") || "").trim(),
+              isPublished: fd.get("isPublished") === "on",
+              imageUrl: ""
+            };
+
+            if (editingChangelogId) {
+              db.changelogs = db.changelogs.map(c => c.id === editingChangelogId ? entry : c);
+              addActivity("Changelog updated", entry.title);
+              editingChangelogId = null;
+              toast("Changelog updated.");
+            } else {
+              db.changelogs.unshift(entry);
+              addActivity(entry.isPublished ? "Changelog published" : "Changelog draft created", entry.title);
+              toast("Changelog saved.");
+            }
+            saveDB();
+            render();
+          });
+        }
+
+        // Community Form
+        const communityForm = document.getElementById("community-form");
+        if (communityForm) {
+          communityForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const fd = new FormData(communityForm);
+            db.settings.communityEnabled = fd.get("communityEnabled") === "on";
+            db.settings.discordUrl = String(fd.get("discordUrl") || OFFICIAL_DISCORD).trim();
+            db.settings.communityHeading = String(fd.get("communityHeading") || "").trim();
+            db.settings.communityDescription = String(fd.get("communityDescription") || "").trim();
+            db.settings.communityButtonLabel = String(fd.get("communityButtonLabel") || "").trim();
+            addActivity("Community settings updated");
+            saveDB();
+            toast("Community settings saved.");
+            render();
+          });
+        }
+
+        // Website Settings Form
+        const settingsForm = document.getElementById("settings-form");
+        if (settingsForm) {
+          settingsForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const fd = new FormData(settingsForm);
+            db.settings.siteName = String(fd.get("siteName") || "NeroHub").trim();
+            db.settings.discordUrl = String(fd.get("discordUrl") || OFFICIAL_DISCORD).trim();
+            db.settings.siteDescription = String(fd.get("siteDescription") || "").trim();
+            db.settings.heroHeading = String(fd.get("heroHeading") || "").trim();
+            db.settings.heroDescription = String(fd.get("heroDescription") || "").trim();
+            db.settings.logoUrl = String(fd.get("logoUrl") || "").trim();
+            db.settings.faviconUrl = String(fd.get("faviconUrl") || "").trim();
+            db.settings.footerText = String(fd.get("footerText") || "").trim();
+            addActivity("Website settings updated");
+            saveDB();
+            toast("Website settings saved.");
+            render();
+          });
+        }
+
+        // Password Change Form
+        const pwdForm = document.getElementById("password-form");
+        if (pwdForm) {
+          pwdForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const fd = new FormData(pwdForm);
+            const p1 = String(fd.get("password") || "");
+            const p2 = String(fd.get("confirm") || "");
+            if (p1 !== p2) { toast("Passwords do not match.", "error"); return; }
+            const salt = uid();
+            db.owner.salt = salt;
+            db.owner.hash = await sha256(salt + ":" + p1);
+            addActivity("Owner password updated");
+            saveDB();
+            pwdForm.reset();
+            toast("Owner password updated.");
+          });
+        }
+
+        // Image File Upload (Data URL)
+        document.querySelectorAll("input[data-upload-target]").forEach(input => {
+          input.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 1.5 * 1024 * 1024) {
+              toast("Please use images under 1.5 MB for browser storage (or paste an image URL).", "error");
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const target = document.getElementById(input.dataset.uploadTarget);
+              if (target) target.value = reader.result;
+              toast("Image loaded.");
+            };
+            reader.readAsDataURL(file);
+          });
+        });
+
+        // Import JSON Backup
+        const importInput = document.getElementById("import-json-input");
+        if (importInput) {
+          importInput.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(reader.result);
+                if (parsed.settings) db.settings = { ...DEFAULT_STATE.settings, ...parsed.settings };
+                if (Array.isArray(parsed.games)) db.games = parsed.games;
+                if (Array.isArray(parsed.changelogs)) db.changelogs = parsed.changelogs;
+                addActivity("Backup imported");
+                saveDB();
+                toast("Backup imported successfully.");
+                render();
+              } catch (_) {
+                toast("Invalid JSON backup file.", "error");
+              }
+            };
+            reader.readAsText(file);
+          });
+        }
+      }
+
+      // Global Click Delegation
+      document.getElementById("app").addEventListener("click", (e) => {
+        const navBtn = e.target.closest("[data-nav]");
+        if (navBtn) {
+          adminMobileOpen = false;
+          navigate(navBtn.dataset.nav);
+          return;
+        }
+
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === "toggle-mobile-nav") { mobileMenuOpen = !mobileMenuOpen; render(); }
+        else if (action === "close-mobile-nav") { mobileMenuOpen = false; }
+        else if (action === "open-admin-nav") { adminMobileOpen = true; render(); }
+        else if (action === "close-admin-nav") { adminMobileOpen = false; render(); }
+        else if (action === "toggle-featured-filter") { gamesFilter.featured = !gamesFilter.featured; render(); }
+        else if (action === "filter-changelog") { changelogFilter = btn.dataset.cat || "All"; render(); }
+        else if (action === "logout") {
+          clearSession();
+          toast("Signed out.");
+          navigate("/");
+        }
+        else if (action === "toggle-game-publish") {
+          const g = db.games.find(x => x.id === id);
+          if (g) {
+            g.isPublished = !g.isPublished;
+            addActivity(g.isPublished ? "Game published" : "Game unpublished", g.title);
+            saveDB();
+            toast(g.isPublished ? "Game published." : "Moved to drafts.");
+            render();
+          }
+        }
+        else if (action === "toggle-game-featured") {
+          const g = db.games.find(x => x.id === id);
+          if (g) {
+            g.isFeatured = !g.isFeatured;
+            saveDB();
+            render();
+          }
+        }
+        else if (action === "delete-game") {
+          const g = db.games.find(x => x.id === id);
+          if (!g) return;
+          openConfirm({
+            title: "Delete Game",
+            message: `Permanently delete "${g.title}"? This action cannot be undone.`,
+            onConfirm: () => {
+              db.games = db.games.filter(x => x.id !== id);
+              addActivity("Game deleted", g.title);
+              saveDB();
+              toast("Game deleted.");
+              render();
+            }
+          });
+        }
+        else if (action === "edit-changelog") { editingChangelogId = id; render(); }
+        else if (action === "cancel-edit-changelog") { editingChangelogId = null; render(); }
+        else if (action === "toggle-changelog-publish") {
+          const c = db.changelogs.find(x => x.id === id);
+          if (c) {
+            c.isPublished = !c.isPublished;
+            addActivity(c.isPublished ? "Changelog published" : "Changelog unpublished", c.title);
+            saveDB();
+            render();
+          }
+        }
+        else if (action === "delete-changelog") {
+          const c = db.changelogs.find(x => x.id === id);
+          if (!c) return;
+          openConfirm({
+            title: "Delete Changelog",
+            message: `Permanently delete "${c.title}"?`,
+            onConfirm: () => {
+              db.changelogs = db.changelogs.filter(x => x.id !== id);
+              addActivity("Changelog deleted", c.title);
+              saveDB();
+              toast("Changelog deleted.");
+              render();
+            }
+          });
+        }
+        else if (action === "export-backup") {
+          const payload = { settings: db.settings, games: db.games, changelogs: db.changelogs };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "nerohub-backup.json";
+          a.click();
+          URL.revokeObjectURL(url);
+          toast("Backup exported.");
+        }
+      });
+
+      window.addEventListener("hashchange", () => {
+        mobileMenuOpen = false;
+        adminMobileOpen = false;
+        window.scrollTo(0, 0);
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
+```
